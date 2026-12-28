@@ -8,7 +8,7 @@ import {
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
 import RiskControlAmlRecordDetailManualReviewForm from './RiskControlAmlRecordDetailManualReviewForm.vue';
-import './RiskControlAmlRecordDetailManualReviewPopover.module.css';
+import './RiskControlAmlRecordDetailManualReviewPopover.css';
 
 const props = defineProps<{
   initialRiskLevel?: 'danger' | 'safe' | null;

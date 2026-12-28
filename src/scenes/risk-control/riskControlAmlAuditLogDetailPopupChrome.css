@@ -1,0 +1,183 @@
+/**
+ * AML 审计日志：风险处置策略 = 单一 section（根 sectionTitleRow + 子标题行 + 字段）。
+ * sections 在第 7 个 sectionContent（前 3 段各带 divider）。
+ * 须用普通 .css（禁 .module.css 副作用 import）：生产构建会丢掉未绑定 export 的 CSS module。
+ */
+
+/** 子标题行（item 1 / 4 / 9）：无 sectionTitleRow · 无字段 icon */
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemTitleIcon'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemTitleIcon'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemTitleIcon'] {
+  display: none;
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemValue'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemValue'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemValue'] {
+  display: none;
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemTitle'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemTitle'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemTitle'] {
+  width: auto;
+  min-width: 0;
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemTitleText'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemTitleText'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemTitleText'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  color: var(--text-base-primary);
+  font-size: var(--eds-footnote-strong-size);
+  font-weight: var(--eds-footnote-strong-weight);
+  line-height: var(--eds-footnote-strong-line-height);
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemTitleText']::before,
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemTitleText']::before,
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemTitleText']::before {
+  content: '';
+  flex-shrink: 0;
+  width: var(--spacing-1-5);
+  height: var(--spacing-1-5);
+  border-radius: var(--radius-full);
+  background-color: var(--status-danger);
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemRow'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemRow'],
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemRow'] {
+  cursor: default;
+  padding: var(--spacing-1) var(--spacing-3) var(--spacing-2);
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(1)
+    [class*='itemRow']:hover,
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4)
+    [class*='itemRow']:hover,
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9)
+    [class*='itemRow']:hover {
+  background-color: transparent;
+}
+
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(4),
+[data-aml-audit-log-tab]
+  .eds-detail [class*='sections']
+    > [class*='sectionContent']:nth-child(7)
+    [class*='itemList']
+    > [class*='item']:nth-child(9) {
+  margin-top: var(--spacing-3);
+}
+
+[data-aml-audit-log-tab] [data-aml-audit-address-disable-title-icon] {
+  display: none;
+}

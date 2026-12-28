@@ -1,9 +1,8 @@
 /**
  * AML 人工复核 EgPopover（:has 限定本表单）；对齐 RemarkPopover top-tool 节奏。
  * 勿写入 ManualReviewDialog.module.css（verify 禁全局 patch eds-popover）。
+ * 须用普通 .css（禁 .module.css 副作用 import）：生产构建会丢掉未绑定 export 的 CSS module。
  */
-:global(
-    .eds-popover:has([data-aml-manual-review-popover-form]) [class*='topToolTitle']
-  ) {
+.eds-popover:has([data-aml-manual-review-popover-form]) [class*='topToolTitle'] {
   padding-bottom: var(--spacing-1);
 }

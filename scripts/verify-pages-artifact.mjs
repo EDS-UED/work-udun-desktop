@@ -1,4 +1,5 @@
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const basePath = process.env.VITE_BASE_PATH || '/work-udun-desktop/';
 const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
@@ -46,6 +47,36 @@ if (!cssBlob.includes('typography-footnote')) {
 }
 if (!cssBlob.includes('--eds-family-mono')) {
   errors.push('production CSS missing --eds-family-mono (IBM Plex Mono token 未进 Pages 构建)');
+}
+if (!cssBlob.includes('data-aml-audit-log-tab')) {
+  errors.push(
+    'production CSS missing data-aml-audit-log-tab (AML 审计日志 chrome 未进 Pages；禁 .module.css 副作用 import)',
+  );
+}
+
+/** 未绑定 export 的 `.module.css` 副作用 import 会被生产构建丢掉，dev 仍注入。 */
+function collectSourceFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      collectSourceFiles(path, out);
+      continue;
+    }
+    if (/\.(vue|ts|js)$/.test(name)) out.push(path);
+  }
+  return out;
+}
+const unboundModuleCss = [];
+for (const file of collectSourceFiles('src')) {
+  const source = readFileSync(file, 'utf8');
+  if (/^import\s+['"][^'"]+\.module\.css['"]/m.test(source)) {
+    unboundModuleCss.push(file);
+  }
+}
+if (unboundModuleCss.length > 0) {
+  errors.push(
+    `unbound .module.css side-effect import (生产构建会丢 CSS): ${unboundModuleCss.join(', ')}`,
+  );
 }
 const assetNames = readdirSync('dist/assets');
 if (!assetNames.some((name) => name.includes('IBMPlexMono'))) {

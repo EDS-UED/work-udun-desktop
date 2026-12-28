@@ -16,7 +16,7 @@ import { formatGroupedAmountText } from '@/utils/formatGroupedDisplay';
 import { splitDetailAmountHeadline } from '@/scenes/tasks/shared/splitDetailAmountHeadline';
 import { usePopupShellLifecycle } from '@/scenes/tasks/shared/usePopupShellLifecycle';
 import detailChromeStyles from '@/scenes/tasks/shared/detailPopupChrome.module.css';
-import '@/scenes/risk-control/riskControlAmlAuditLogDetailPopupChrome.module.css';
+import '@/scenes/risk-control/riskControlAmlAuditLogDetailPopupChrome.css';
 import {
   buildPaymentEngineCallbackErrorDetailSections,
   resolvePaymentEngineCallbackErrorDetailTabLabels,
