@@ -1,0 +1,86 @@
+/**
+ * Udun 业务主题 — 覆盖 EDS 基色变量（Display P3 双声明）。
+ * --eds-brand 对齐 Udun 品牌蓝 #0066FF。
+ */
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --eds-brand: #0066ff;
+  --eds-brand: color(display-p3 0 0.4 1);
+}
+
+/** UDun 二级模块菜单列背景（业务约定 · sRGB 回退 + Display P3）。 */
+:root,
+[data-theme='light'] {
+  --udun-module-menu-bg: #fafbfc;
+  --udun-module-menu-bg: color(display-p3 0.9804 0.9843 0.9882);
+}
+
+[data-theme='dark'] {
+  --udun-module-menu-bg: #25282a;
+  --udun-module-menu-bg: color(display-p3 0.1451 0.1569 0.1647);
+}
+
+/**
+ * 浏览器外壳背景 — 模拟客户端窗口外的宿主环境（业务约定，非 EDS token）。
+ */
+:root {
+  --udun-shell-bg: #eff4fa;
+  --udun-shell-bg: color(display-p3 0.9373 0.9569 0.9804);
+  --udun-shell-orb-size-lg: calc(var(--scale-50) * 2.1);
+  --udun-shell-orb-size-md: calc(var(--scale-50) * 1.5);
+  --udun-shell-orb-size-sm: var(--scale-50);
+  --udun-shell-edge-halo: inset 0 0 var(--blur-deep) var(--blur-shallow)
+    color-mix(in display-p3, var(--eds-match) 5%, transparent);
+  /* 背景网格（业务约定） */
+  --udun-shell-grid-size: var(--scale-20);
+  --udun-shell-grid-line-width: var(--stroke-xs);
+  --udun-shell-grid-line-color: var(--stroke-divider-page);
+  --udun-shell-grid-opacity-top: 0.36;
+  --udun-shell-grid-opacity-bottom: 0.18;
+  --udun-shell-grid-fade: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / var(--udun-shell-grid-opacity-top)) 0%,
+    rgb(0 0 0 / var(--udun-shell-grid-opacity-bottom)) 100%
+  );
+  --udun-shell-grid: linear-gradient(
+      to right,
+      var(--udun-shell-grid-line-color) var(--udun-shell-grid-line-width),
+      transparent var(--udun-shell-grid-line-width)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--udun-shell-grid-line-color) var(--udun-shell-grid-line-width),
+      transparent var(--udun-shell-grid-line-width)
+    );
+  --udun-shell-orbs: radial-gradient(
+      var(--udun-shell-orb-size-lg) circle at 12% 10%,
+      color-mix(in display-p3, var(--eds-brand) 7%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      var(--udun-shell-orb-size-md) circle at 88% 8%,
+      color-mix(in display-p3, var(--eds-match) 8%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      var(--udun-shell-orb-size-sm) circle at 18% 88%,
+      color-mix(in display-p3, var(--eds-tag-colorful-ice-blue-bg) 14%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      var(--udun-shell-orb-size-lg) circle at 92% 42%,
+      color-mix(in display-p3, var(--eds-tag-colorful-cyan-bg) 11%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      var(--udun-shell-orb-size-md) circle at 78% 92%,
+      color-mix(in display-p3, var(--eds-tag-colorful-lilac-bg) 15%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      var(--udun-shell-orb-size-lg) circle at 12% 48%,
+      color-mix(in display-p3, var(--eds-tag-colorful-coral-bg) 11%, transparent) 0%,
+      transparent 72%
+    );
+}

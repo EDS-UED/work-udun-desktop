@@ -1,0 +1,114 @@
+.host {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.hostAlignEnd {
+  justify-content: flex-end;
+}
+
+.hashLikeCombo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.hostAlignEnd .hashLikeCombo {
+  align-items: flex-end;
+}
+
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.riskIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  line-height: 0;
+}
+
+.riskIcon :global(.eds-icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.riskLabel {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.riskLabel :global(.eds-hover-tooltip-trigger__target) {
+  font-size: var(--eds-body-small-size);
+  line-height: var(--eds-body-small-line-height);
+  font-weight: var(--eds-body-small-weight);
+  color: inherit;
+}
+
+.riskIcon :global(.eds-i-f),
+.riskIcon :global(.eds-i-f path) {
+  fill: currentColor;
+}
+
+.riskIcon :global(.eds-i-s),
+.riskIcon :global(.eds-i-s path) {
+  stroke: currentColor;
+}
+
+.riskToneDanger {
+  color: var(--status-danger);
+}
+
+.riskToneWarning {
+  color: var(--status-warning);
+}
+
+.riskToneSuccess {
+  color: var(--status-success);
+}
+
+.scoreLine :global(.eds-hover-tooltip-trigger__target) {
+  font-variant-numeric: tabular-nums;
+}
+
+.providerRatingToneDanger :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-danger);
+}
+
+.providerRatingToneWarning :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-warning);
+}
+
+.providerRatingToneSuccess :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-success);
+}
+
+.providerRatingToneNa :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--text-base-secondary);
+}
+
+.hashLikeCombo :global(.eds-anchored-tooltip) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hostAlignEnd .hashLikeCombo :global(.eds-anchored-tooltip) {
+  justify-content: flex-end;
+}

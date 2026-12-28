@@ -1,0 +1,107 @@
+.tooltip {
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/** 自定义说明面板：勿用 overflow-text tooltip scope（会锁 body-medium 且压过子级排版）。 */
+.tooltipPanelScope :global(.eds-tooltip-panel) {
+  box-sizing: border-box;
+  padding: var(--spacing-1) var(--spacing-2);
+  color: var(--text-base-primary);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.infoButton {
+  flex-shrink: 0;
+}
+
+.infoButton:global(.eds-icon-button:hover),
+.infoButton:global(.eds-icon-button:active) {
+  background-color: var(--event-hover);
+}
+
+.infoButton:global(.eds-icon-button:focus-visible),
+.tooltip :global([data-eds-tooltip-open]) .infoButton:global(.eds-icon-button) {
+  background-color: var(--event-focus);
+}
+
+.iconOutline,
+.iconFill {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.iconFill {
+  display: none;
+}
+
+.infoButton:hover .iconOutline,
+.tooltip :global([data-eds-tooltip-open]) .iconOutline {
+  display: none;
+}
+
+.infoButton:hover .iconFill,
+.tooltip :global([data-eds-tooltip-open]) .iconFill {
+  display: inline-flex;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding-block: var(--spacing-1);
+  box-sizing: border-box;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--text-base-primary);
+}
+
+.hintList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hintRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.statusDot {
+  flex-shrink: 0;
+  width: var(--scale-2);
+  height: var(--scale-2);
+  border-radius: var(--radius-full);
+}
+
+.statusDotAvailable {
+  background-color: var(--status-success);
+}
+
+.statusDotProcessing {
+  background-color: var(--status-warning);
+}
+
+.statusDotCollectible {
+  background-color: var(--material-match-primary);
+}
+
+.hintText {
+  composes: typography-body-small from global;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-base-primary);
+  white-space: normal;
+  word-break: break-word;
+}

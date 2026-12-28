@@ -1,0 +1,55 @@
+/*
+ * 钱包发送 / 接收步骤时间线共用（勿 compose timeline / stepContent / stepTitle：
+ * 会多挂 `_timeline_*`、`_stepContent_*`、`_stepTitle_*`，pending 色与 padding 会被盖掉）。
+ */
+
+.stepRow {
+  width: 100%;
+  min-width: 0;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding-bottom: var(--spacing-5);
+}
+
+.stepRow:last-child .stepBody {
+  padding-bottom: 0;
+}
+
+/* 币种选择器 ↔ 合约信息：8px（与 stepBody 纵 gap 一致）。 */
+.currencyNetworkFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.stepHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.stepHeader > :first-child {
+  margin-top: 0;
+}
+
+.stepTitle {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-base-primary);
+  font-size: var(--eds-body-medium-size);
+  font-weight: var(--eds-body-medium-weight);
+  line-height: var(--eds-body-medium-line-height);
+}
+
+.stepTitlePending {
+  color: var(--text-base-tertiary);
+}

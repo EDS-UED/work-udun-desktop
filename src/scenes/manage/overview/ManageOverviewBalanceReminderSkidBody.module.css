@@ -1,0 +1,233 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  min-width: 0;
+  padding: 0 var(--spacing-2) var(--spacing-4);
+  box-sizing: border-box;
+}
+
+.introBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-width: 0;
+}
+
+.introRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-width: 0;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.introRow:hover {
+  background-color: var(--event-hover);
+}
+
+.introCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.introTitle {
+  composes: typography-body-medium from global;
+  margin: 0;
+  color: var(--text-base-primary);
+}
+
+.introDescription {
+  composes: typography-footnote from global;
+  margin: 0;
+  color: var(--text-base-secondary);
+}
+
+.introSwitch {
+  flex-shrink: 0;
+}
+
+.sectionDividerInset {
+  flex-shrink: 0;
+  padding-inline: var(--spacing-2);
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.sectionTitle {
+  composes: typography-body-small-strong from global;
+  margin: 0;
+  padding-left: var(--spacing-2);
+  color: var(--text-base-primary);
+  box-sizing: border-box;
+}
+
+.channelSummaryList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+  margin: 0;
+  padding-block: var(--spacing-1);
+  padding-inline: var(--spacing-2);
+  list-style: none;
+  box-sizing: border-box;
+}
+
+.channelSummaryItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.channelSummaryBullet {
+  flex: 0 0 auto;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border: var(--stroke-xs) solid var(--text-base-primary);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.channelSummaryLabel {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.checkboxList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+  padding-block: var(--spacing-1);
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  padding-block: var(--spacing-1);
+  padding-inline: var(--spacing-2);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  cursor: pointer;
+  composes: motion-ease is-paint from global;
+}
+
+.checkboxRow:not(.checkboxRowDisabled):hover {
+  background-color: var(--event-hover);
+}
+
+.checkboxRowDisabled {
+  cursor: default;
+}
+
+.amountFieldRow {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.amountAccountLabel {
+  composes: typography-body-medium from global;
+  flex-shrink: 0;
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.amountInput {
+  flex: 0 0 auto;
+  width: 176px;
+  min-width: 176px;
+  max-width: 176px;
+}
+
+.recipientList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-025);
+  min-width: 0;
+}
+
+.recipientRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  cursor: pointer;
+  composes: motion-ease is-paint from global;
+}
+
+.recipientRow:hover {
+  background-color: var(--event-hover);
+}
+
+.recipientToggleRow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  padding-block: var(--spacing-2);
+  padding-inline: var(--spacing-2);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.recipientToggleRow:hover {
+  background-color: var(--event-hover);
+}
+
+.recipientMeta {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  min-height: var(--avatar-xl);
+}
+
+.recipientCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-025);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.recipientName {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.recipientEmail {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+

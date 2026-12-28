@@ -1,0 +1,384 @@
+.pageNest {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pageNest :deep(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pageNest :deep(.eds-tool-bar) {
+  flex-shrink: 0;
+}
+
+.scrollBody {
+  composes: layoutChromeScroll from '../project/layoutChromePage.shared.module.css';
+  position: relative;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-1) 0 var(--spacing-4);
+  box-sizing: border-box;
+}
+
+.assetHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2-5);
+  padding: 0 var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.assetLabelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.assetLabelActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-025);
+  flex-shrink: 0;
+}
+
+.visibilityButton {
+  flex-shrink: 0;
+}
+
+.visibilityButton:global(.eds-icon-button:hover),
+.visibilityButton:global(.eds-icon-button:active) {
+  background-color: var(--event-hover);
+}
+
+.totalBalanceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.totalBalanceButton {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.totalBalanceButton:focus-visible {
+  outline: var(--stroke-xs) solid var(--stroke-focus);
+  outline-offset: var(--spacing-05);
+  border-radius: var(--radius-xs);
+}
+
+.totalBalanceMask {
+  margin: 0;
+  max-height: var(--avatar-2xl);
+  overflow: hidden;
+  color: var(--text-base-primary);
+}
+
+.sectionDividerInset {
+  flex-shrink: 0;
+  margin: var(--spacing-6) 0 var(--spacing-5);
+  padding: 0 var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.currencySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: 0 var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.sectionHeadingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: 0 var(--spacing-3);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--text-base-primary);
+}
+
+.sectionHeadingAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: var(--spacing-1) var(--spacing-1-5);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: pointer;
+  composes: motion-ease is-paint from global;
+}
+
+.sectionHeadingAction:hover {
+  background-color: var(--event-hover);
+}
+
+.sectionHeadingActionLabel {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-secondary);
+  transition: var(--motion-recipe-hover);
+}
+
+.sectionHeadingAction:hover .sectionHeadingActionLabel,
+.sectionHeadingAction:hover .sectionHeadingActionIcon {
+  color: var(--text-base-primary);
+}
+
+.sectionHeadingActionIcon {
+  flex-shrink: 0;
+  color: var(--text-base-secondary);
+  transition: var(--motion-recipe-hover);
+}
+
+.currencyAccountRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-025);
+}
+
+.currencyAccountRowGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.currencyAccountRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  min-width: 0;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.currencyAccountRow:hover {
+  background: var(--event-hover);
+}
+
+.currencyAccountRowExpanded {
+  background: var(--event-hover);
+}
+
+.currencyAccountRowExpandable {
+  cursor: pointer;
+}
+
+.currencyAccountLeading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.currencyCryptoHost {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--avatar-xl);
+  height: var(--avatar-xl);
+}
+
+.currencyAccountCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.currencyAccountTextStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.currencyAccountTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.balanceMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.balanceLine {
+  composes: typography-footnote from global;
+  margin: 0;
+  margin-inline-end: var(--spacing-2);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-base-secondary);
+}
+
+.balanceMetaRow > :global(.eds-divider) {
+  align-self: center;
+  flex-shrink: 0;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+}
+
+.assetStatusSegment {
+  composes: typography-footnote from global;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text-base-secondary);
+}
+
+.currencyAccountTrailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.expandIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin-inline-end: var(--spacing-1);
+  color: var(--text-base-secondary);
+}
+
+.networkList {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - (var(--spacing-3) + var(--avatar-xl) / 2 - 1px));
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  margin-block-end: var(--spacing-2);
+  padding: 0 0 0 var(--spacing-3);
+  margin-inline-start: calc(var(--spacing-3) + var(--avatar-xl) / 2 - 1px);
+  border-inline-start: var(--stroke-xl) solid var(--material-brand-quaternary);
+  list-style: none;
+  box-sizing: border-box;
+}
+
+.networkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  min-width: 0;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.networkRow:hover {
+  background: var(--event-hover);
+}
+
+.networkLeading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.networkCryptoHost {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--avatar-xs);
+  height: var(--avatar-xs);
+}
+
+.networkCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.networkTitle {
+  composes: typography-body-small-strong from global;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.networkCopy .balanceMetaRow {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  row-gap: var(--spacing-05);
+  column-gap: var(--spacing-2);
+}
+
+.networkCopy .balanceLine {
+  margin-inline-end: var(--spacing-4);
+}
+
+.networkTrailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}

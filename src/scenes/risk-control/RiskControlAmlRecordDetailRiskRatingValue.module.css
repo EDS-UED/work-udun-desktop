@@ -1,0 +1,68 @@
+.host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.riskIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  line-height: 0;
+}
+
+.riskIcon :global(.eds-icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.riskIcon :global(.eds-i-f),
+.riskIcon :global(.eds-i-f path) {
+  fill: currentColor;
+}
+
+.riskIcon :global(.eds-i-s),
+.riskIcon :global(.eds-i-s path) {
+  stroke: currentColor;
+}
+
+.riskLabel {
+  min-width: 0;
+  color: inherit;
+}
+
+.riskLabelSuffix {
+  composes: typography-body-small from global;
+  color: var(--text-base-primary);
+  font-weight: var(--eds-body-small-weight);
+}
+
+.riskToneNa {
+  color: var(--text-base-secondary);
+}
+
+.riskToneSuccess {
+  color: var(--status-success);
+}
+
+.riskToneWarning {
+  color: var(--status-warning);
+}
+
+.riskToneDanger {
+  color: var(--status-danger);
+}
+
+.riskToneWarning .riskIcon :global(.eds-i-f),
+.riskToneWarning .riskIcon :global(.eds-i-f path),
+.riskToneDanger .riskIcon :global(.eds-i-f),
+.riskToneDanger .riskIcon :global(.eds-i-f path),
+.riskToneSuccess .riskIcon :global(.eds-i-f),
+.riskToneSuccess .riskIcon :global(.eds-i-f path) {
+  fill: currentColor;
+}

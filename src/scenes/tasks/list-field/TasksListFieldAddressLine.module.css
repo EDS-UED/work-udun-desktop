@@ -1,0 +1,461 @@
+.addressTooltipHost {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressTooltipHost :global(.eds-hover-tooltip-trigger) {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.addressTooltipHost :global(.eds-hover-tooltip-trigger > span) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.addressTooltipHost :global(.eds-flotation) {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/** defer-hover-target：EDS 隐藏 measure 为 absolute，锚定在 targetShell。 */
+.addressTooltipHost :global(.eds-flotation [class*='targetShell']) {
+  position: relative;
+}
+
+.addressTooltipHostAlignEnd {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+.walletAliasHost .addressTooltipHost {
+  width: 100%;
+  max-width: 100%;
+}
+
+.walletAliasHost .addressTooltipHost :global(.eds-hover-tooltip-trigger) {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+
+.walletAliasHost .addressTooltipHost :global(.eds-hover-tooltip-trigger > span) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/*
+ * EgFieldOvfTooltip measureRef 叠加 EDS _measure_*（nowrap + ellipsis）。
+ * 地址单独作为 Flotation trigger；Tag 在 walletMetaRow 内与之并列。
+ */
+.walletAliasHost .walletMetaMeasureHost {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: unset;
+  vertical-align: top;
+}
+
+.walletAliasHost .walletMetaMeasureHostAlignEnd {
+  margin-left: auto;
+}
+
+.walletAliasHost .walletMetaRow :global(.eds-hover-tooltip-trigger__target--secondary) {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+  overflow: visible;
+  white-space: nowrap;
+  text-overflow: unset;
+}
+
+.walletAliasHost
+  .walletMetaRow
+  :global(.eds-hover-tooltip-trigger__target--secondary)
+  .walletMetaAddressMeasure {
+  color: inherit;
+}
+
+/** 副行：地址可收缩省略；Tag hug 内容，避免 flex 把 custom Tag 裁成非 ellipsis 的竖条。 */
+.walletAliasHost .walletMetaRow .walletMetaAddressLine,
+.walletAliasHost .walletMetaRow .walletMetaAddressLine :global(.copyFlotationHost),
+.walletAliasHost .walletMetaRow .walletMetaAddressLine :global(.eds-hover-tooltip-trigger),
+.walletAliasHost .walletMetaRow .walletMetaAddressLine :global(.eds-hover-tooltip-trigger > span) {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.walletAliasHost .walletMetaRow .walletMetaAddressLine :global(.measure) {
+  width: max-content;
+  max-width: 100%;
+  text-overflow: unset;
+}
+
+.tooltipTriggerBody {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  min-width: 0;
+  max-width: 100%;
+  width: max-content;
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: unset;
+  vertical-align: top;
+}
+
+.tooltipTriggerBodyAlignEnd {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+.tooltipTriggerBodyAlignEnd .metaRow {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.tooltipTriggerBodyAlignEnd .aliasPrimaryRow {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.aliasLine {
+  composes: typography-body-medium from global;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-base-primary);
+  vertical-align: top;
+}
+
+.addressHoverMotion {
+  composes: motion-ease is-paint from global;
+}
+
+.aliasHost {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  min-width: 0;
+  max-width: 100%;
+  width: max-content;
+}
+
+.aliasHostAlignEnd {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+.aliasHostAlignEnd .metaRow {
+  justify-content: flex-end;
+}
+
+.walletAliasHost {
+  width: 100%;
+  max-width: 100%;
+}
+
+/** 主行钱包名 + 多签 Tag 紧跟；禁 width:100% / flex-grow 把 Tag 推到列右（work §7.4）。 */
+.walletAliasHost .aliasPrimaryRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.walletPrimaryText {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.walletPrimaryText > :global(span) {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
+  overflow: hidden;
+}
+
+.walletPrimaryText :global(.hostFlex) {
+  width: auto;
+  max-width: 100%;
+}
+
+/** 批处理 selectMode：发送方钱包主行 + 副行地址右对齐（勿用 width:100% 撑满整列）。 */
+.walletAliasHost.aliasHostAlignEnd .aliasPrimaryRow {
+  justify-content: flex-end;
+}
+
+.walletAliasHost.aliasHostAlignEnd .addressTooltipHost {
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+  align-self: flex-end;
+}
+
+.walletAliasHost.aliasHostAlignEnd .addressTooltipHost :global(.eds-hover-tooltip-trigger) {
+  width: max-content;
+  max-width: 100%;
+}
+
+.walletAliasHost.aliasHostAlignEnd .addressTooltipHost :global(.eds-hover-tooltip-trigger > span) {
+  width: max-content;
+  max-width: 100%;
+}
+
+.addressLineHost {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.addressLineHostWithInactiveTag {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.addressLineMain {
+  min-width: 0;
+}
+
+.addressLineHostAlignEnd {
+  justify-content: flex-end;
+}
+
+/** EgListFieldAddressLine 根节点（EgFieldOvfTooltip / EgFlotation host）。 */
+.addressLineHostAlignEnd > :global(span) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+/** EDS EgListFieldAddressLine · eds-crypto-address-flotation 触发区右对齐。 */
+.addressLineHostAlignEnd :global(.eds-crypto-address-flotation) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.addressLineHostAlignEnd :global(.eds-crypto-address-flotation > span) {
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.addressLineHostAlignEnd :global(.eds-crypto-address-flotation > span > span) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: max-content;
+  max-width: 100%;
+}
+
+.addressLineHostAlignEnd :global(.eds-crypto-address-flotation > span > span > div:last-child) {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.addressLineHostAlignEnd :global(.eds-flotation) {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.addressLineHostAlignEnd :global(.eds-hover-tooltip-trigger) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 100%;
+}
+
+/** defer-hover-target：measure 槽内的地址行 + Tag 行。 */
+.addressLineHostAlignEnd :global(.eds-hover-tooltip-trigger > span > span:not([aria-hidden='true'])) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: max-content;
+  max-width: 100%;
+  gap: var(--spacing-05);
+}
+
+.addressLineHostAlignEnd :global(.eds-hover-tooltip-trigger > span > span:not([aria-hidden='true']) > div) {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  max-width: 100%;
+}
+
+.aliasPrimaryRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.walletAliasHost .aliasPrimaryRow :global(.eds-anchored-tooltip) {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.aliasPrimaryRow :global(.eds-anchored-tooltip) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.walletMetaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.walletMetaRowAlignEnd {
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.walletMetaRow .walletMetaAddress {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.walletAliasHost .walletMetaRow .walletMetaTags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: max-content;
+}
+
+/**
+ * CryptoAddressTags · inlineTag 为 EDS CSS Modules 类名（非 global .inlineTag）。
+ * 结构：walletMetaTags > inlineTag > EgTooltip root > trigger > .eds-tag.truncate
+ */
+.walletAliasHost .walletMetaRow .walletMetaTags > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.walletAliasHost .walletMetaRow .walletMetaTags > span > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.walletAliasHost .walletMetaRow .walletMetaTags > span > span > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.walletAliasHost .walletMetaRow .walletMetaTags :global(.eds-tag.truncate) {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: max-content;
+  min-width: 0;
+}
+
+/** 发送方副行 · EgFieldOvfTooltip（复制 Menu，与别名地址行一致）。 */
+.walletMetaAddressLine {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.walletMetaAddressTooltipHost {
+  position: relative;
+}
+
+.walletMetaAddressMeasure {
+  composes: typography-footnote from global;
+  color: inherit;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: unset;
+}
+
+/** 发送方副行地址：Footnote 角色；中间省略由 JS 完成，禁止 CSS 二次 ellipsis。 */
+.walletMetaAddress {
+  composes: typography-footnote from global;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.metaSecondaryText {
+  composes: typography-footnote from global;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-base-secondary);
+}
+
+.metaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.metaRow :global(.eds-tag) {
+  flex: 0 1 auto;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: var(--scale-16);
+}
+
+.metaRowInteractive {
+  composes: motion-ease is-paint from global;
+  cursor: default;
+}
+
+.metaRowInteractive :global(.eds-tag) {
+  pointer-events: auto;
+}

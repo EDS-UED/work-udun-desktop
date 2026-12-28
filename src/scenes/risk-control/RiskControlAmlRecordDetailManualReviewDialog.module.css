@@ -1,0 +1,53 @@
+/** 对齐 EDS RemarkPopoverPanel.root（gap spacing-4）。 */
+.panelRoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.panelRootPopover {
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-2);
+}
+
+.confirm {
+  width: 100%;
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.fieldBlockLevel {
+  gap: var(--spacing-1);
+}
+
+.fieldBlockRemark {
+  gap: var(--spacing-1);
+}
+
+/** 对齐矿工费 Combo 字段 label（Body Small · weight 400）。 */
+.fieldLabel {
+  margin: 0;
+  color: var(--text-base-primary);
+  font-weight: var(--eds-body-small-weight);
+}
+
+/** 对齐 AML 自动规则 · Risk control action `optionCardGroup`。 */
+.levelRuleGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-025);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  border: var(--stroke-xs) solid var(--stroke-divider-page);
+  box-sizing: border-box;
+}

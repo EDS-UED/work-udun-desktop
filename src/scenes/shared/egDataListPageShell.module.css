@@ -1,0 +1,67 @@
+/**
+ * 整页 EgDataList 外壳（真源 · 对齐 Showcase DataListPreview + Tasks 协作列表）。
+ * 结构：dataListNest → EgLayout（chrome overlay）→ listRegion → EgDataList。
+ * 勿 listScroll*、勿双 fill 壳；撑满补 blank 行仅用 batchSigning.batchDetailDataList*（显式 dataListFill）。
+ * Popup / 定高子表：batchDetailDataListSized + compute*DataListHeight。
+ * 表头 / 行高：dataListFigmaLayout.ts。
+ */
+
+.dataListNest {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dataListNest :global(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dataListNest :global(.eds-tool-bar) {
+  flex-shrink: 0;
+}
+
+.dataListNest :global(.eds-paginer) {
+  flex-shrink: 0;
+}
+
+/** 与 Tasks 一致：flex 区吃掉剩余高度，blank 行由 EgDataList 按 ResizeObserver 计算（勿再包 listRegionFill）。 */
+.dataListNest :global(.eds-data-list) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.listRegion {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.listRegion > :global(*) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/**
+ * PaymentEngine 整页表外包：与 listRegion 同构的 flex 柱（单边界撑满）。
+ * 勿 display:contents（父盒 0 高会导致 EgDataList 无法吃满、表下大白块）。
+ */
+.recordListTableShell {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}

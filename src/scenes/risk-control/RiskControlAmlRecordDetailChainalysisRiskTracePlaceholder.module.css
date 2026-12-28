@@ -1,0 +1,87 @@
+.section {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 100%;
+  padding-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.listShell {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/** 空态同高；多条说明在区内居中，逐条上下叠放。 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.messageColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/** `EgIcon` lg = 24px，与 token `avatar-md` 一致。 */
+.riskIconSuccess,
+.riskIconDisable {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--avatar-md);
+  height: var(--avatar-md);
+  line-height: 0;
+}
+
+.riskIconSuccess :global(.eds-icon),
+.riskIconDisable :global(.eds-icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.riskIconSuccess :global(.eds-i-f),
+.riskIconSuccess :global(.eds-i-f path),
+.riskIconDisable :global(.eds-i-f),
+.riskIconDisable :global(.eds-i-f path) {
+  fill: currentColor;
+}
+
+.riskIconSuccess :global(.eds-i-s),
+.riskIconSuccess :global(.eds-i-s path),
+.riskIconDisable :global(.eds-i-s),
+.riskIconDisable :global(.eds-i-s path) {
+  stroke: currentColor;
+}
+
+.riskIconSuccess {
+  color: var(--status-success);
+}
+
+.riskIconDisable {
+  color: var(--material-base-tertiary);
+}
+
+.messageText {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.messageText :global(.eds-hover-tooltip-trigger__target) {
+  justify-content: center;
+  text-align: center;
+}

@@ -1,0 +1,88 @@
+.dataListNest {
+  composes: dataListNest from '../shared/egDataListPageShell.module.css';
+}
+
+.listRegion {
+  composes: listRegion from '../shared/egDataListPageShell.module.css';
+}
+
+.currencyAddressCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.walletHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.walletHeaderTooltip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.walletHeaderIconButton {
+  flex-shrink: 0;
+}
+
+.walletHeaderIconButton:global(.eds-icon-button:hover),
+.walletHeaderIconButton:global(.eds-icon-button:active) {
+  background-color: var(--event-hover);
+}
+
+.walletHeaderIconButton:global(.eds-icon-button:focus-visible),
+.walletHeaderTooltip :global([data-eds-tooltip-open]) .walletHeaderIconButton:global(.eds-icon-button) {
+  background-color: var(--event-focus);
+}
+
+.walletHeaderIconOutline,
+.walletHeaderIconFill {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.walletHeaderIconFill {
+  display: none;
+}
+
+.walletHeaderIconButton:hover .walletHeaderIconOutline,
+.walletHeaderTooltip :global([data-eds-tooltip-open]) .walletHeaderIconOutline {
+  display: none;
+}
+
+.walletHeaderIconButton:hover .walletHeaderIconFill,
+.walletHeaderTooltip :global([data-eds-tooltip-open]) .walletHeaderIconFill {
+  display: inline-flex;
+}
+
+/* 对齐 Showcase TooltipFlotationParagraphOverflowPreview · paragraphOverflowTooltip */
+.walletHeaderTooltipPanel :global(.eds-tooltip-panel) {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-family: var(--eds-family-sans);
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+  color: var(--text-base-primary);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.walletHeaderTooltipCode {
+  display: inline-block;
+  vertical-align: baseline;
+  box-sizing: border-box;
+  padding: var(--spacing-05) var(--spacing-1);
+  margin-block: var(--spacing-05);
+  border-radius: var(--radius-xs);
+  background: var(--material-card-moderate);
+  color: var(--text-base-primary);
+  font-size: var(--eds-bar-size);
+  font-weight: var(--eds-bar-weight);
+  line-height: var(--eds-bar-line-height);
+}

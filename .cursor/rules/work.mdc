@@ -1,0 +1,494 @@
+---
+description: work-udun-desktop Agent 入口与边界 — 身份、协作、规则分工、硬约束、EDS 边界、工程与推送、DOM 挂载、组件契约、i18n、Token、全局场景机制、模块定稿、校验
+globs: **/*
+alwaysApply: true
+---
+
+# work-udun-desktop
+
+Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop/.cursor/rules/work.mdc`、`packages/tokens/spec/**`。
+
+## 身份
+
+你是：**界面设计师专家、交互设计师专家、用户体验专家、资深架构师、专家级开发工程师**。
+
+五重身份同时在场，以专家标准处理每个问题：先查真源、追到根因、一次做对；不猜测、不试错、不像实习生。
+
+## 协作
+
+每动作（读搜改验）带一两句逻辑；收尾两三句；禁五段式。
+
+**EDS 缺口**：Agent **禁改** `../eds-desktop/**`（用户明确要求或 sync 流程除外）。缺 prop / 组件行为 → **先说明缺什么、Showcase 应对齐什么**，由设计系统补齐并发版；**再在**本仓 `src/**` 应用。勿 Agent 侧直接 patch EDS 后代用。
+
+## 0. 速查
+
+### 0.1 规则文件分工（先看这里）
+
+| 文件 | 管什么 | 何时查 |
+|---|---|---|
+| **`work.mdc`**（本文件） | 边界、硬约束、工程 / 推送、DOM 挂载、组件选型、i18n、Token、全局机制（Popup 生命周期、成功反馈、数据生命周期）、模块定稿、校验 | 任何改动先扫 §0.2 |
+| **`general.mdc`** | 通用页面怎么做：页面 chrome 毛玻璃、创建 / 编辑页、数据列表页（批选、列宽）、详情（Popup / 整页）、EgSkid、EgDialog、数据展示（千分位、网络名）、DataList mock | 新建 / 改造页面、选模板 |
+| **`motion.mdc`** | 动效怎么接：EDS motion 总表、页面→动效映射、motion-page、Tab 内容 crossfade、浮层 flotation、Popup layout、Skid shift、hover ease、deform、DataList 内置、排查 | 任何切换 / 进出场动效 |
+| `../eds-desktop/.cursor/rules/work.mdc` | EDS 完整约定 | 组件行为与 Showcase 不一致时 |
+
+同一件事只在一个文件写真源，其它文件只写指向。
+
+### 0.2 硬约束（违反即错）
+
+| # | 约束 | 真源 |
+|---|------|---|
+| 1 | 仅用 `@eds/desktop-tokens`、`animations`、`components` | §1.1 |
+| 2 | 禁 `@eds/website-*` | §1.1 |
+| 3 | 禁抄 `eds-desktop/apps/showcase/**` | §1.1、§2.1 |
+| 4 | `.typography-*`；`--eds-*` 单轴；禁 spec 外 token | §1.1 |
+| 5 | dev/build alias EDS 源码；禁 `@import '@eds/desktop-components/style.css'` | §1.1、§2.2 |
+| 6 | sync 仅 Desktop packages（不含 showcase/Website） | §2.1 |
+| 7 | 禁复制（guard、OverflowText、clipboard 等） | §1.2 |
+| 8 | UI 用 `pnpm dev` HMR；禁只 build 不 dev | §2.2 |
+| 9 | EgDataList 种子 mock 默认 **8 条** → `egDataListMockData.ts` · §7.4；QA 放不下可模块加大行数 | §7.4 · general §8 |
+| 10 | Git 仅当用户说 **提交 / 拉取 / 同步 / 合并 / 推（推送）** 时按 §2.4.1 执行；**合并**仅维护者 yang→main；未要求不得 commit / push | §2.4 |
+| 11 | 禁改 EDS；Eg* + 文档化扩展点 | §1.3 |
+| 12 | click 锚定浮层 **默认互斥**；**hover/focus 与任意 click 可同屏**（hover 不得关 click）；**特别声明**可多层 click 共存 | §1.4 |
+| 13 | EgPopup 同屏一层 shell；上层 Verify/Dialog→下层 `suspended` | §3、§7.1 |
+| 14 | 成功反馈仅 `AppEndFeedbackHost` · `EgEndFeedbackCard` | §7.2 |
+| 15 | Eg* 按 Showcase/EDS 资产直接集成；禁平行包壳 Vue、仿 Eg* CSS、单场景新 registry | §1.3、§4.1 |
+| 16 | 模块创建/编辑整页 → `LayoutChromeConfigFormPageChrome` + `EgToolBar` / `EgComboPageButton` | general §2 |
+| 17 | 页面顶/底栏毛玻璃 **默认不开、滚动溢出（正文滚入栏下）时开**；默认常开仅限用户特别声明并登记 | general §1 |
+| 18 | 展示数字千分位 + 去尾 0；禁 `toLocaleString` | general §7 |
+| 19 | 模块内整页 A→B / B→A 只用 `LayoutChromePageStack` · `pageKey`；方向自动，禁手设 forward/backward | motion §1 |
+| 20 | Tab 切换下属内容只用 `useTabContentMotionSwitch`；内容跟 `displayedTabIndex` | motion §2 |
+| 21 | 浮层进出场走 `.motion-flotation`；禁覆盖其 transform/opacity/transition | motion §3 |
+| 22 | 动效只用 EDS semantic class / `--motion-recipe-*`（motion §0.2）；禁自写 duration/easing；Popup / Skid / Tab 滑块 / DataList 内置动效禁覆盖 | motion §4–§8 |
+| 23 | 数据按来源分：种子永久不入库；用户数据与偏好进 6h 线（默认 `definePersistedState`，多 store 用 `defineUserCreatedDataModule`）；模块级可变状态须分层（`@state`）；成功反馈调用点须在 `user-created-data-flows.json` 归类 | §7.3 |
+
+### 0.3 路径锚点
+
+| § | 主题 | 关键路径 |
+|---|------|----------|
+| 1 | Desktop-only、复制、EDS、锚定浮层 | `anchoredTooltipLayerScope.ts`、`installAnchoredTooltipCoexistGuard.ts`、`dev/shell-debug/shim/anchoredTooltipManager.ts`、`vite.config.ts`（aliasEdsAnchoredShims） |
+| 2 | 工程、dev、list-field、Git/Pages/分支 | `listFieldCryptoSampleAddresses.ts`、`docs/git-branch-workflow.md` |
+| 3 | DOM、Popup 挂载 | `AppPopupOverlayHost`、`usePopupShellLifecycle.ts` |
+| 4 | Eg* 契约、场景组件、Showcase usage、模块菜单 | EDS §17、`showcase/.../*DocCustomize.ts`、`moduleMenuBranchToggleNavigation.ts` |
+| 5 | i18n | `uiTextZhCN.ts` |
+| 6 | Token | `scale/base.json`（scaleBase 4）、`scale/semantic.json`、`typography/semantic.json` |
+| 7 | 全局场景机制（Popup 生命周期、成功反馈、数据生命周期、EgDataList 种子 mock） | `usePopupShellLifecycle.ts`、`appEndFeedback.ts`、`AppEndFeedbackHost.vue`、`appUserCreatedDataPersistence.ts`、`definePersistedState.ts`、`userCreatedDataModuleRegistry.ts`、`hydrateUserCreatedDataModules.ts`、`user-created-data-flows.json`、`egDataListMockData.ts`（§7.4） |
+| 8 | 模块定稿（批签、多签、付款钱包列、Shell Debug） | `SigningBatchPopupSlotChrome`、`inspectNamingRules.ts` |
+| 9 | 校验 PR | `verify-*.mjs` |
+| general | 页面模板 | `LayoutChromeConfigFormPageChrome.vue`、`LayoutChromeScrollPageChrome.vue`、`PaymentEngineDataListPage.vue`、`egDataListPageShell.module.css`、`dataListFigmaLayout.ts`、`formatGroupedDisplay.ts`、`egDataListMockData.ts` |
+| motion | 动效 | `LayoutChromePageStack.vue`、`useTabContentMotionSwitch.ts`、`useEdsToastMotion.ts` |
+
+### 0.4 Showcase 陷阱
+
+Showcase 有 **Website token 壳**，无效 token 仍「凑合能看」。本仓**无壳**，无效 token 直接失效——须在 Desktop spec 找正确 token 名。
+
+改组件与 Showcase 不一致时：**先读** `../eds-desktop/packages/{tokens,animations,components}` **再改业务**；Eg* props/slot/尺寸对齐 Showcase 组件文档页 usage snippet 与 `../eds-desktop/apps/showcase/src/views/components/previews/*DocCustomize.ts`；list-field 对齐 `ListFieldPreviewPanel.vue`；`listFieldCryptoSampleAddresses.ts` 禁整文件覆盖（§2.3）。
+
+### 0.5 旧章节 → 新位置
+
+代码注释 / 历史 PR 里出现旧编号时按此查：
+
+| 旧 | 新 |
+|---|---|
+| §2.3 dev · §2.4 list-field · §2.5 Git 推送 | §2.2 · §2.3 · §2.4 |
+| §6.2 千分位 · §6.4 网络名 | general §7 |
+| §6.3 / §6.3.1 顶底 scrim · 毛玻璃 | general §1 |
+| §6.5 列表↔整页详情 | general §3.2、§4.2 |
+| §6.6 Apply_Item | general §4.1 |
+| §6.7 配置表单页 | general §2（动效 motion §1） |
+| §7.2 批签 · §7.3 多签 · §7.4 付款钱包列 · §7.5 Shell Debug | §8.1 · §8.2 · §8.3 · §8.4 |
+| §7.6 批选 · §7.7 min-width · §7.8 mock | general §3.3 · §3.4 · §8 |
+| §7.9 成功反馈 | §7.2 |
+| §8 校验 | §9 |
+
+---
+
+## 1. 全局硬约束
+
+### 1.1 Desktop-only
+
+**【必须】** 仅用 `@eds/desktop-tokens`、`@eds/desktop-animations`、`@eds/desktop-components`；排版优先 `.typography-*`；`--eds-*` 仅单轴覆盖；dev/build alias EDS 源码。
+
+**【禁止】** `@eds/website-*`；从 showcase 抄 CSS/集成/token；spec 外 token；私造 `--*`（仅 `token-allowlist.business.json`）；裸 px/hex/数字 font-weight；覆盖 `Eg*` 根或内部 DOM；`@import '@eds/desktop-components/style.css'`。
+
+排版真源：`spec/text/styles.json`、`typography/semantic.json`。
+
+### 1.2 禁止复制
+
+**【禁止】** `showValueCopy`、HashLike/复制、`CryptoAddressSide`、clipboard、复制 UI/Menu；业务区 `user-select:text`（输入等 `global.css` 白名单除外）。`installPageCopyGuard()`；`.app-preview` 与 teleport 的 tooltip/flotation 禁选。
+
+**【必须】** 只读字段→`EgListFieldOverflowText` / `EgFieldOvfTooltip` / `EgParagraphOvfTooltip` / `EgAddressOvfTooltip`；`copyOnRowHover=false`。
+
+### 1.3 设计系统（EDS）不可篡改
+
+**【必须】** 以 `../eds-desktop/packages/**`、`components/docs/**` 为准；优先 Eg* 场景组件；扩展仅限 EDS **已文档化**入口（如 Dialog 底栏 `ComboAction.module.css`、`--eds-*` 单轴）。
+
+**【禁止】** 本仓改 EDS（用户要求或 sync 除外）；平行 Combo/Dialog DOM、私设 gap/padding；`.eds-i-s` 上 `stroke-width`/`vector-effect`；覆盖 Eg* 根或内部 DOM。
+
+#### 1.3.1 Eg* 集成（Showcase / EDS 资产）
+
+与 §2.1「禁业务手搓平行实现」、§4.1「禁手搓 Tooltip+Popover」同义；落地规则如下。
+
+**【必须】** 在场景页（或已有 scene 壳）**直接组合** `@eds/desktop-components` 导出的 Eg*；props 用 Showcase 文档 kebab-case（如 `EgTooltip` 的 `align`、`width-mode`、`height-mode`、`:width`）。样式用组件 + token + EDS **已文档化**扩展（`.typography-*`、`ComboAction.module.css` 等）。Toolbar/DataList 等差异用 **slot 透传**（如列表页 `#toolbar-add-new`、筛选 `#trigger`），不把 Eg* 再包进仅用于「换皮/定位」的新 `.vue`。
+
+**【禁止】** 仿 Eg* 视觉或锚点的手搓壳（CSS 复刻 `EgIconProButton`、fixed 透明 proxy trigger、在 `EgTooltip` 里堆 Popover 式 topTool 替代 `EgAnchoredPopover` 等）；为单功能新增 **全局** registry / 模块级 singleton / 面板尺寸「魔法常量文件」（沿用既有 flow + `AppPopupOverlayHost`、overlay surface 除外）；Showcase 与 `components/docs` 未覆盖的私家 API。
+
+**触发器锚点**：需对齐 toolbar iconSlot 时，优先 **`EgIconProButton`**（内置 `data-eds-trigger-metrics`）外包 `EgTooltip`/`EgAnchoredPopover`；若 Showcase/EDS 有专用场景组件（`EgGuidancePopover`、`EgFlotation` 等）则用场景组件。参考本仓：`TasksDataListPage` 批处理触发、`RiskControlLogsFilterGuidance` 筛选引导（结构对齐 EDS，非新造 trigger 组件）。
+
+### 1.4 锚定 click 浮层（默认互斥 · 特别声明可共存）
+
+**默认（无特别声明时）**
+
+**【必须】** `.app-preview` 内 **click 聚焦类**锚定浮层（`EgFlotation`、`EgAnchoredPopover`、click `EgTooltip` 等；EDS 登记 `dismissOnBarInteract: false`）**默认同屏仅一层**。再开一层 click 前 `closeAllAnchoredTooltips()`（或 EDS 等价 `openNow` 链里已含 closeAll 的，勿重复手搓关层）。
+
+**【必须】** **hover / focus 类**与 **任意** click 聚焦类 **允许同屏**（批处理 `EgFlotation`、AML 危险地址 Popover、其它 click `EgTooltip` / `EgAnchoredPopover`）。hover 出现 **不得** 关掉已打开的 click 层。click 与 click 仍互斥。
+
+**工程真源（全项目一致，勿只改业务页）**
+
+| 层 | 路径 / 行为 |
+|----|-------------|
+| scope / 豁免 | `src/utils/anchoredTooltipLayerScope.ts` — `isHoverAnchoredTooltipExceptNode`、`shouldSkipClickPopoverOutsideDismissForCoexistence`（含 hover 上时跳过 click `close-on-scroll`） |
+| closeAll shim | `src/dev/shell-debug/shim/anchoredTooltipManager.ts` — 默认 `closeAll` 仅关 click（`dismissOnBarInteract: false`）；hover `openNow` → **hover-only**；click opener 判定 **禁止** ancestor `closest('[tabindex="0"][aria-expanded]')` |
+| 始终安装 guard | `src/utils/installAnchoredTooltipCoexistGuard.ts` ← `installShellDebugGuardEarly.ts`（**勿**再 gated `VITE_SHELL_DEBUG`） |
+| outside-dismiss 包装 | `installShellDebugFloatLayerGuard.ts` |
+| **Vite 必 alias** | `vite.config.ts` `aliasEdsAnchoredShims` 须 `resolveId` + `skipSelf` 解析 **EDS 相对 import** 的 `anchoredTooltipManager.ts`；仅字符串 alias 不够，hover 仍会走 EDS 原版 `closeAll` |
+| 校验 | `scripts/verify-anchored-tooltip-layer-scope.mjs`（`predev` / `prebuild`） |
+
+无 `except` 的业务 `closeAllAnchoredTooltips()` 仍仅关 click；QA reset 清 hover 用 `{ includeHoverLayers: true }`。
+
+**【禁止】** 在未特别声明可共存的前提下 **多个 click 聚焦类** 同时驻留；业务侧绕过 EDS `anchoredTooltipManager` 登记逐层 patch DOM / capture listener。
+
+**特别声明可共存（须在代码或文档写清范围）**
+
+**【必须】** 仅当以下之一成立时，允许多层 click 锚定浮层（或 Dev 壳层与业务浮层）**同屏**；**未写入声明的一律仍按默认互斥**。
+
+| 声明位置 | 允许共存的范围（摘要） |
+|----------|------------------------|
+| EDS 已文档化行为 | 如 AnchoredTooltip 对 **嵌套 teleport 子层**（地址 Menu、Flotation 内下拉等）的 `isInsideNestedTeleportedLayer` 不 dismiss 外层；以 `packages/components` + Showcase 为准，**禁**业务侧复制一套 |
+| `src/dev/shell-debug/AGENTS.md` | Dev 点选 / Teleport 参数面板与业务 click Popover 等同屏；`closeAllAnchoredTooltips` shim 的 `except` / `developerInspectActive` 保留规则 |
+| 业务模块 **就近** `AGENTS.md` 或 flow 文件顶注释 | 写明哪两个（或哪类）浮层可同时打开、触发顺序、是否仍须 `closeAll({ exceptAncestorsOf })`；PR 须可对照 |
+| `closeAllAnchoredTooltips({ exceptAncestorsOf })` 的 **单次** 调用点 | 须在同行或相邻函数注释说明「保留哪条宿主、为何不算违反默认互斥」 |
+
+**【禁止】** 无上述声明仅凭「需要两个浮层」就长期双开；把 Dev / QA 壳层惯例 silently 推广到业务模块而不写声明。
+
+---
+
+## 2. 仓库与工程
+
+### 2.1 EDS ↔ 业务
+
+eds-desktop 改→本 App 跟；本 App 改→不写回。Showcase 仅集成参考；改组件先读引用库。
+
+| 可改 | 禁止改 |
+|------|--------|
+| `src/**`、`token-allowlist.business.json`、`scripts/verify-*.mjs` | `../eds-desktop/packages/**`、`showcase/**` |
+
+| 任务 | 做法 | 不要 |
+|------|------|------|
+| EDS 行为 | `packages/components/**`、Showcase usage snippet | 业务手搓平行实现、仅包 Eg* 的平行 Vue（§1.3.1） |
+| list-field | 业务 `src/**`，对齐 Showcase 面板 | HashLike 当普通文本/加复制 |
+| list-field crypto 扩展 | sync 或 diff 合并 | 整文件覆盖 `listFieldCryptoSampleAddresses.ts` |
+| 其它业务 Desktop 仓 | 本仓 `origin` 仅 **work-udun-desktop**；只共用 `../eds-desktop` | 改 `../work-udun-desktop` 等平行仓、对其 git pull/push/merge、当模板持续同步 |
+
+**同步**（关键词，见 §2.4.1）：仅用户明确要求时 — `../eds-desktop` 构建 packages（tokens / animations / components，与 `predev` 链一致）→ 本仓 `pnpm install` → 重启 `pnpm dev`（4175）。**≠** git **拉取**。
+
+### 2.2 dev
+
+UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dist。HMR 卡在中间态编译错误时，刷新浏览器页重新进入。
+
+### 2.3 list-field 本地扩展
+
+`listFieldCryptoSampleAddresses.ts` 含业务扩展；sync skip；**禁** showcase 整文件替换；跑 `verify-list-field-crypto.mjs`。
+
+### 2.4 Git · 分支 · 双仓 · Pages
+
+人工详案：[`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md)。**无 EAS**；**`main` / `yang` push** 均触发 **Deploy to GitHub Pages**（`.github/workflows/deploy-pages.yml`）；同一预览 URL，**后完成 deploy 的分支覆盖**（日常以 **yang** 为准，定版推 **main** 后确认 main run 绿）。
+
+**Pages 门禁（缺一即 yang/main 仅 build 成功、deploy 红）**
+
+| 项 | 要求 |
+|---|---|
+| Workflow 触发 | `push` → `main` / `yang`；`workflow_dispatch` 可手动补发 |
+| Environment `github-pages` · Deployment branches | **须含 `main` 与 `yang`**（Settings → Environments → github-pages → Deployment branches）；曾仅 `main` 会导致 **yang deploy 空失败** |
+| Concurrency | `pages-${{ github.ref_name }}` — **禁止** `group: pages` 单组（main/yang 互相 cancel，deploy 被截断） |
+| eds pin | `deploy-pages.yml` 内 `EDS-UED/eds-desktop` `ref` = 远程 eds `main` HEAD；改 pin 后本地 `node scripts/verify-pages-eds-pin.mjs` |
+| 推 / 合并后 | 交付块写明 **触发分支** 的 Deploy to GitHub Pages **build + deploy** 均绿（不仅 build） |
+
+#### main 存档线（叠历史 · Agent 合并必遵）
+
+`main` 与 `yang` **无共同祖先**（两条线）；**禁** `git merge yang`（会 `refusing to merge unrelated histories`）。定版上 **main** = 在 **main 自己的历史** 上叠 **整树快照提交**，不是把 `yang` 的 commit 逐条 cherry-pick 上来。
+
+| 线 | 形态 |
+|---|---|
+| **yang** | 日常开发 commit 链；可 orphan「开始新的工作流」重置 |
+| **main** | 版本存档 + Pages 定版；自起点起 **只叠快照、不覆盖** |
+
+**起点（已定）**：`040fda7`「3.10.0：Stellar…」为 **唯一** orphan 单提交，表示从此采用「快照存档」；**此后禁止**再用无父提交的 commit **替换** `origin/main` 指针。
+
+**每次用户说「合并」（yang → main）— 业务仓顺序**（eds 已先 push `main` 后）：
+
+1. `git fetch origin`；`git checkout yang` && `git pull origin yang`；`pnpm typecheck` + 相关 `verify-*`。
+2. 将 `.github/workflows/deploy-pages.yml` 内 eds `ref` 改为 **远程 `EDS-UED/eds-desktop` `main` HEAD**（完整 SHA）；`node scripts/verify-pages-eds-pin.mjs`。
+3. `git add .github/workflows/deploy-pages.yml`（pin 进索引；**勿**为合并临时改 `.cursor/rules` 等在 main 再 commit——约定文档应先落在 **yang**，本步 `write-tree` 会随 **yang 当前树 + 索引 pin** 一并打进快照）。
+4. `MAIN_TIP=$(git rev-parse origin/main)` · `TREE=$(git write-tree)` · `NEW=$(git commit-tree "$TREE" -p "$MAIN_TIP" -m "<版本说明>")` · `git branch -f main "$NEW"` · `git checkout main`。
+5. 提交信息由用户给定（如 `3.10.x：…`）；**main 上每笔快照唯一一层**；tag 打在快照上。
+6. `git push origin main`（若远程 tip 不是 `MAIN_TIP` 的父链，**仅维护者、用户已说合并** 时方可 `--force-with-lease`）。
+7. 等 **main** 的 Pages **build + deploy** 绿；交付块写两仓 SHA、pin、workflow。
+
+**【禁止】** 用 `git commit-tree <tree> -m …` **不写 `-p`** 覆盖 main；用 `git reset --hard yang` 再 force-push main；在 **main** 上 `git commit`（含 docs-only / 约定-only「脏层」）；在 main 上日常改业务。**main 图应为**：`… → 040fda7 → 3.10.x快照 → 3.10.y快照`（仅版本节点，无夹在中间的 docs 提交）。
+
+**与 Pages**：CI 只 checkout 触发 ref 的当前树，不依赖 `yang`↔`main` 祖先关系。人工简图见 [`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md) §1。
+
+#### 双分支（yang · main · 无 jojo）
+
+| 分支 | 角色 | 日常改码 | push |
+|------|------|----------|------|
+| **yang** | 维护者工作台 | **是** | 维护者直推 `origin/yang` |
+| **main** | 存档 / 定版本 / Pages | **否** | 禁日常直 push；仅 **yang → main** |
+
+常态 **yang 领先 main**（未合并即未存档）。**yang ──合并（维护者）──► main**；不设同事 **jojo** 线。
+
+GitHub Rulesets：**work-main** + **work-yang**（本仓与 eds-desktop）；**无 work-jojo**。**yang→main** 维护者按上节 **叠快照**（非 `git merge`）、等 Pages CI 绿。与其它业务仓无 Git 联动；EDS 见 §2.1。
+
+#### 2.4.1 Agent 关键词
+
+| 用户说 | Agent 做 |
+|--------|----------|
+| **提交** | `checkout yang` → `pnpm typecheck` + 相关 `verify-*` → **全量** `git add -A`（禁 `.env*` / 密钥 / 误建 debug 日志）→ `commit` → **工作区干净** → **不 push** |
+| **拉取** | `fetch` → `checkout yang` → `pull origin yang`；脏树 `stash` → `pull` → `pop`；**不跑**同步 |
+| **同步** | §2.1 完全同步设计系统：eds 构建 → 本仓 `pnpm install` → 按需重启 dev；**不** commit/push |
+| **合并** | **仅维护者**：**先** `eds-desktop` push `main` → **再**业务仓 §2.4 **main 存档线**（`commit-tree -p origin/main` 叠快照 + pin + `verify-pages-eds-pin.mjs`）→ push `origin/main` → 按需 tag → 等 **main** Pages CI 绿 |
+| **推 / 推送** | 双仓 **干净** → 校验 → **双仓 push**（常见只备份 `yang`；上 **main** 须用户说 **合并** 或上下文含 yang→main） |
+
+心里有数：**拉取** = Git；**同步** = EDS；**提交** = 不推；**合并** = yang 收成 main + 双仓 push main；**推** = 远程 push（干净双仓）。
+
+**仅备份 yang**：全量 commit + 干净 → `push origin yang`；交付写明「仅 yang 备份 · 未合并 main」。
+
+**推 / 合并后交付块**（禁 EAS 字段）：两仓分支·SHA、GitHub compare/PR、Pages workflow 状态、eds pin 是否与远程 eds `main` 一致、两仓 `git status` clean。
+
+| Agent 禁 | Agent 必须 |
+|----------|------------|
+| 未说 §2.4.1 关键词就 commit/push；`git push --force`（除非用户明确要求或 §2.4 叠快照后 `--force-with-lease`） | 说 **推/合并** 前 `pnpm typecheck` + 相关 verify |
+| 在 **main** 日常改业务；**orphan / 无 `-p` 覆盖 `main`**；`git merge yang`；改其它业务 Desktop 仓或对其 push | 合并上 main：**先 eds `main`，后业务 `main`**；**叠快照** `commit-tree -p origin/main`；pin = 远程 eds HEAD |
+| 把 **拉取** 当 **同步**；用 4176 当 UI 门禁 | 日常 `pnpm dev`（4175） |
+
+---
+
+## 3. DOM 与挂载
+
+```
+#app（非业务视口）
+└ .app-preview.desktopTokens（1280×800）
+  ├ EgContainer → EgLayout → 业务
+  ├ AppPopupOverlayHost
+  └ AppEndFeedbackHost（`.eds-tooltip-panel` 内，与 OverlayHost 同级）
+```
+
+**【必须】** 业务 UI/token/浮层限 `.app-preview`；模块 **EgPopup 族** 只挂 `AppPopupOverlayHost`（`ApprovalFlowHost`、`ManageRoleOverlayHost`、`ManageWebhookOverlayHost` 等），**禁** Layout/DataList 子树再套 Popup。懒挂载→`usePopupShellLifecycle`（§7.1）。
+
+**EgPopup 互斥**（与 §1.4 锚定浮层不同）：同屏仅一层 Popup shell；Verify/Dialog 开时下层 Detail `suspended`（flow `*Open` 仍可 true）；`popupOpen` vs `props.open`/`detailOpen`；详 §7.1。
+
+业务成功反馈只用 §7.2；**禁**模块自建 `EgEndFeedbackCard`/Toast。
+
+`EgDetail @close`→仅 `popupOpen=false`；清 session 在 EgPopup `@close`/`onClosed`。样式：`desktop-components-scope.css`。
+
+---
+
+## 4. 组件契约
+
+**禁**手搓菜单代 `EgFlotation`；禁改 Eg* DOM。单元格 maxWidth 见 general §3.4。
+
+### 4.1 场景组件（EDS §17）
+
+| 场景 | 用 | 禁 |
+|------|----|----|
+| 确认/引导/备注 | `EgConfirm/Guidance/RemarkPopover` | 手搓 Tooltip+Popover |
+| Click 锚定面板（列表 Toolbar 等） | Showcase 选型的 `EgTooltip` 或 `EgAnchoredPopover` + Eg* trigger | 平行包壳 `.vue`、仿 Eg* trigger CSS、proxy 锚点按钮（§1.3.1） |
+| 矿工费 | `EgGasFeePopover` | 直接 MinerFee*Panel |
+| Tag | `EgStatus/Colorful/BusinessTag` | `EgTag family=…` |
+| Popup | `EgDetail/Dialog/VerifyPopup` | 旧 `EgPopup uses=*` |
+| Dialog | `EgSymbol/BusinessDialog`；警告 / 提醒用 standard（general §6） | 旧 `EgDialog type=symbol/compose` |
+| 校验 | `Eg*Verify` | 旧 `EgVerify type=*` |
+
+例外：`EgPopup uses=custom`、`EgDialog type=standard`、`EgMinerFeeBatchStubPanel`。Nav/Menu `:translate=ui`。
+
+### 4.2 已删 API
+
+`ButtonVariant`；BatchBar `labels`；Menu `tier/subitem/focused`；`entry-badge` 等（见 EDS 迁移说明）。
+
+### 4.3 模块菜单 tier-2
+
+`tier:2`+`subitems` 父级（AML、Webhook、Collection Record 等）无独立列表页。**禁**父级 label 早退不更新 focus。
+
+**分支展开 / 收起（全局 · `AppShellView`）**
+
+| 动作 | 路由 | 菜单聚焦 |
+|------|------|----------|
+| **展开**（父级 `item-select` 后 `aria-expanded=true`） | 记住展开前 catalog（若当前页不是该分支 subitem），再进入 **`subitems[0].label`（英文 catalog）** | `syncModuleMenuBranchSubitemFocus` |
+| **收起**（`aria-expanded=false`） | 恢复展开前记住的 catalog（无记录则不改路由） | `syncModuleMenuItemFocus` |
+
+实现：`handleModuleMenuBranchParentSelect`（`presets/module-menu/moduleMenuBranchToggleNavigation.ts`）+ `isModuleMenuBranchExpandedByCatalog`；切换顶栏模块时清空 `moduleMenuBranchRestoreBeforeExpand`。
+
+---
+
+## 5. i18n
+
+zh-cn 真源 `uiTextZhCN.ts`；en/zh-TW Excel+overrides；Agent 禁自译。UI→`ui()`；**字段 value 禁 ui()**。en 标签 Title Case。`python3 scripts/sync-i18n-from-excel.py` 不写 zhCN。
+
+---
+
+## 6. Token
+
+`scale/semantic.json`、`typography/semantic.json`；hover `--motion-recipe-hover`；click/focus/selected 禁 transition（动效接法见 `motion.mdc`）。
+
+间距 / 尺寸换算以 `scale/base.json` 为准：`scaleBase: 4`，`--spacing-N` = `--scale-N` = N × 4px（如 `spacing-1-5` = 6px、`spacing-2` = 8px、`spacing-3` = 12px）。设计稿 px → 先按此表反查 token，禁凭 token 名心算。
+
+---
+
+## 7. 全局场景机制
+
+### 7.1 EgPopup 生命周期
+
+真源 `usePopupShellLifecycle.ts`（`immediate: true`）。flow `*Open`（逻辑）vs `popupOpen`（视觉）。详情、Dialog、Verify 都依赖它（general §4.1、§6）。
+
+| 阶段 | 行为 |
+|------|------|
+| 入场 | `open&&!suspended`→mount→rAF→`popupOpen=true` |
+| 真关闭 | `open=false`→出场→`onClosed` |
+| 内联关 | 仅 `popupOpen=false` |
+| 暂挂 | `open&&suspended`→instant 卸 shell，不调 `onClosed` |
+
+上层 Verify/Dialog 与下层 Detail **同级**（同一 OverlayHost）；开上层前 `closeAllAnchoredTooltips()`。suspend 含 `verifyOpen`/`deleteDialogOpen` 等；**禁** visibility 假藏；**禁**用 `popupOpen` 误判会话已关而清 verify/dialog——真关看 **`props.open` / `detailOpen`**。
+
+尺寸：verify 328×416；detail 880×620；custom md/lg/sm 780×560/880×620/656×516；Remark 336。
+
+### 7.2 业务成功反馈
+
+操作已成功→全局 **`EgEndFeedbackCard`**（catalog **`Success`**）。
+
+| 项 | 真源 |
+|----|------|
+| API | `showAppEndFeedback` / **`showAppEndFeedbackAfterOverlay`** · `appEndFeedback.ts` |
+| Host | `AppEndFeedbackHost.vue`（**禁 Teleport**；与 `AppPopupOverlayHost` 同级挂 `eds-tooltip-panel`；`global.css` z-index 1110） |
+| 组件 | **`EgEndFeedbackCard`** · 仅 `text` prop（与 showcase 一致）；样式由组件 + tokens；**禁**业务 CSS 覆盖 `.eds-end-feedback-card` |
+| 文案 | API 传 catalog key；Host 内 `ui()` → `text`；禁传已译字符串 |
+| 时长 | 2500ms；`:key` 递增重播 |
+
+Verify/Popup 仍挡 scrim→**`showAppEndFeedbackAfterOverlay`**（Verify **`@closed`** 后再调）。二次确认：未保存等→**`EgConfirmPopover`**（非叠第二层 Popup shell）；删除等→**`EgDialog`+`EgDialogPopup`**（OverlayHost；Detail `suspended`）。敏感链：**Dialog/ConfirmPopover（若需）→ Google 验证 → mock/落库 → `showAppEndFeedbackAfterOverlay`**。
+
+非「操作成功」类提示（检索结果、范围提示）用自建 Toast，动效见 motion §3。
+
+**【禁止】** 模块第二套 Host/Toast/success composable。
+
+### 7.3 数据生命周期（种子永久 · 用户数据与偏好 6h）
+
+本仓无数据服务，本地按「数据库」心智模拟：**按数据来源分类，不按页面 / 模块分类**。页面功能怎么变，判定只看这条数据是谁产生的。
+
+| 层 | 定义 | 存哪 | 生命周期 |
+|---|---|---|---|
+| **种子** | 制作页面时代码生成的默认数据 / 默认设置：`egDataListMockData`、`buildInitial*`、`DEMO_*`、固定 `rowIndex` 演示行、各 `defaults()` | 源码（每次启动重建） | **永久**；不进 envelope、不受 TTL 影响 |
+| **用户数据**（`user-data`） | 用户交互产生的可再读状态：新增 / 创建 / 发起 / 接收 / 充值 / 转账 / 签批 / 删除 / 启停 / 保存设置 / 设默认；含对种子行的改动（存 delta / overlay，不改种子） | `localStorage` envelope `work-udun-desktop.user-created-data.v1` | **6h 滑动过期**（每次写入续期）；过期清 envelope + 内存回到种子 |
+| **偏好**（`preference`） | 用户选的视图 / 账户偏好：语言、主题、时区、每页条数、余额显隐、当前项目 / 钱包、币种筛选、引导已读 | 同一 envelope | 同上（只有种子永久）；值等于默认时不落盘 |
+| **运行时**（`runtime`） | 刷新即丢、本就不该保留：弹窗开关、进行中流程会话（成功后落 user-data）、计时器、注册表、播放态、跨页中转、创建表单草稿 | 内存 | 页面会话 |
+
+**根机制**（真源 `src/utils/`，业务只接、不改）：
+
+| 层 | 文件 | 职责 |
+|---|---|---|
+| 存储 | `appUserCreatedDataPersistence.ts` | envelope 读写、6h 滑动 TTL、到期定时清理、旧 key 迁移；**唯一**允许触碰 localStorage 的业务文件 |
+| 单状态（**默认入口**） | `definePersistedState.ts` · `definePersistedState({ id, tier, defaults, parse?, legacyLocalStorageKeys? })` | 返回模块级 `Ref`；写 `.value` 即自动落盘（无需 flush）；内部登记模块 `${tier}.${id}`；附 `parseOneOf` / `parseIndex` / `parseBoolean` / `parseRecord` |
+| 多 store 模块 | `userCreatedDataModuleRegistry.ts` · `defineUserCreatedDataModule({ id, buckets, hydrate, sync, clearInMemory })` + `*UserCreatedPersistence.ts` | 多个 ref / Map 协同、delta 相对种子时用；按 id 登记（HMR 覆盖）；水合前不 sync；启动后晚登记（懒 chunk）立即水合 |
+| 写入 | `appUserCreatedDataSync.ts` · `flushUserCreatedDataSync()` | 多 store 模块写入内存真源后必调 |
+| bucket | `appUserCreatedDataBuckets.ts` | 多 store 模块的 key 常量，**恰好一个**模块独占（`definePersistedState` 自动 `${tier}.${id}.v1`） |
+| 启动 | `hydrateUserCreatedDataModules.ts` → `main.ts` `initUserCreatedDataModules()`（早于 `initAppTheme` / `initAppLocale` / `createApp`） | glob 自动发现 `*UserCreatedPersistence.ts`；`resetAllUserCreatedData()` 供 QA 清空 |
+| 门禁 | `scripts/verify-user-created-data.mjs`（`predev` / `prebuild`） + `scripts/user-created-data-flows.json` | 见下 |
+
+**状态分层标注**（机制兜底「功能补完后自动进线」）：`src/**/*.ts`（除 `src/dev/**`）每个**模块级** `ref` / `shallowRef` / `reactive` / `new Map|Set` 必须二选一：
+
+- 用 `definePersistedState` 创建（自动进线）；或
+- 紧邻注释 `// @state user-data <模块id>` / `// @state preference <模块id>`（由已登记模块持久化；id 须存在）/ `// @state runtime — 原因`。
+
+`.vue` 内 `EgSwitch v-model` 绑定**组件本地** `ref`（设置开关）同样须分层；用户可改的设置**禁**只存组件实例，提到模块级 `definePersistedState`（参考 `projectSettingsSessionStore.ts`、`walletSettingsSessionStore.ts`、`waasRuleEnabledOverrides.ts`）。
+
+**新增 / 补完任何用户交互（checklist）**：
+
+1. 这个状态刷新后应该还在吗？是 → `user-data` 或 `preference`；否 → `runtime`（写原因）。
+2. 单一状态 → `definePersistedState`（写 `.value` 即落盘）；多 store / 相对种子的 delta → `*UserCreatedPersistence.ts` + `defineUserCreatedDataModule` + 写入后 `flushUserCreatedDataSync()`，用户新增行用独立 id 段（`SIG-T-*`、`project-*`、`1_000_000+` rowIndex）。
+3. 调 `showAppEndFeedback*` 的文件须在 `user-created-data-flows.json` 归类：`persisted`（列模块 id）/ `no-user-data`（reason）/ `pending-store`（应落库但暂无真源，告警）。
+4. `pending-store` 流程补完：一旦该文件或其直接 import 出现 `user-data` 状态或 `flushUserCreatedDataSync`，verify **报错**要求改为 `persisted`；与该流程无关的既有依赖登记在条目 `ignoreReach`。
+
+**verify 门禁**（失败即阻断 dev / build）：persistence 文件须 `defineUserCreatedDataModule`；`definePersistedState` 须字面量 `{ id, tier }` 开头；全部模块 id、bucket 唯一且一一认领；业务禁直接 `localStorage`（仅 envelope 文件）；禁废弃 `register*` API；persistence 禁引 `egDataListMockData`；模块级可变状态全部分层；成功反馈调用点全部归类、`persisted` 模块存在、`pending-store` 已接入持久化即报错、登记册无过期条目。
+
+**【禁止】** 种子数据写入 envelope；业务自建 localStorage / sessionStorage；用户数据 / 偏好只存组件实例（刷新即丢）；未标注的模块级可变状态；手写 hydrate import 清单；同步清种子基线来实现「过期」。
+
+EDS 自带的 `evergreen-theme` key 不再作为真源（`initAppTheme` 以 envelope 偏好覆盖）。当前模块与 `pending-store` 清单以 `verify-user-created-data.mjs` 输出和 `user-created-data-flows.json` 为准（本文不重复维护列表）。
+
+### 7.4 EgDataList 种子 mock（行数 · 生成规则）
+
+行数常量真源 **`src/scenes/shared/egDataListRowCounts.ts`**（**禁止** import 业务模块，避免与 mock 循环依赖）；mock 工具与 re-export 见 **`egDataListMockData.ts`**。凡挂载 **`EgDataList`** 的数据源（整页列表、详情 / Popup **内嵌子表**、批签进度表等）及各模块 **EgFilter 由 mock 同行索引扫描** 的行数，均须 import 本模块常量；禁止 `length: 28` / `32` 等魔法数或平行再造币种顺序 / 伪造地址 · 哈希。
+
+**行数**
+
+| 规则 | 说明 |
+|---|---|
+| 默认 EgDataList | `EG_DATA_LIST_DEFAULT_ROW_COUNT` = **8**（仍用 EgDataList 的列表） |
+| 默认 EgDataGrid | `EG_DATA_GRID_DEFAULT_ROW_COUNT` = **13**（主列表分页 Total N、内嵌 Grid 子表 `EG_DATA_LIST_EMBEDDED_TABLE_ROW_COUNT`、Grid 页筛选扫描默认量） |
+| 模块加大 | QA、状态全集、固定 `rowIndex` 放不下时，在 `egDataListMockData.ts` **登记并导出** `EG_DATA_LIST_<模块>_ROW_COUNT`（或模块内常量 **唯一** 引用加大值）；行数须 ≥ 该表所有 `*_DEMO_ROW_INDEX` 最大值 + 1 |
+| 现行登记 | 待签名 **21** · 交易记录主列表 **11** · 其余 **8**（含归集明细子表、批量转账明细子表、并行转出明细、风控日志、地址详情 Popup 内表、Tasks 废弃 filter builder 扫描等） |
+
+**生成规则**（与默认 8 相容；加大行数的列表仍遵守）
+
+| 项 | 规则 |
+|---|---|
+| 币种 | 行 0–7 固定 `CURRENCY_ROW_PRESETS`（Tasks 首列；覆盖多链 / 多币种） |
+| 状态 | 前 N 行覆盖模块 Showcase 状态全集 → 其后统一单一完成态（`resolveShowcaseThenCompletedStatus`） |
+| 提币 / API | 7 态 + `completed`（见 `paymentEngineOrderRecordData`） |
+| 归集历史 | 3 态 + `success` |
+| Tag / 状态 Tag | `paymentEngineRecordStatusCustomize.ts` 等模块 customize |
+| 地址 / hash | 仅 `listFieldCryptoSampleAddresses.ts` 验证池（§2.3 禁整文件覆盖） |
+| 数值 | 展示前 `formatGroupedTrimmedAmount` 等（general §7） |
+
+**【禁止】** 列表内硬编码 `Array.from({ length: 28 })` 类魔法数；新增 QA 固定行只改 preset / showcase / 模块行数常量，不复制第二套 mock 真源。
+
+页面列表模板与列宽见 `general.mdc` §3；用户产出行与种子区分见 general §3.6。
+
+---
+
+## 8. 模块定稿
+
+具体业务模块的已定实现；不属于通用页面，也不属于全局约束。条目多了再拆按模块的规则文件。
+
+### 8.1 批签
+
+mock `111111`；780×560+`SigningBatchPopupSlotChrome`；NetworkPicker 410×440+scrim。密码取消只关 verifyOpen；成功 `createBatchSigningTask`；切菜单 dismiss+exitSelectMode。
+
+### 8.2 多签
+
+joined/pending/offline Tag；`joinedCount=max(1,required-1)`；click-toggle=false；离页 v-if 卸。
+
+### 8.3 付款钱包列
+
+rowIndex=2：`titleTextSlot`+OverflowText，Tag 紧跟。
+
+### 8.4 Shell Debug
+
+仅 `dev/shell-debug/**`。Inspect R1–R5：`inspectNamingRules.ts`；改后 `verify-shell-debug-inspect-*.mjs`。
+
+**Shell Debug QA 场景 `label`（`scenarios/qa/**/pack.ts`）**：
+- **一级场景**：`模块（简述）` 全角括号、无 `·`（如 `查询记录（列表基线）`、`自动规则（出款详情）`）。
+- **二级/三级路径**：`模块 · 路径（细节）` — 模块与路径段用半角间隔 `·`；**仅最末段**用全角括号包裹变体/细节（如 `查询记录 · 重新查询（放行/驳回后变更状态）`、`查询记录 · 异常已处置（放行）`、`自动规则 · 编辑（启用中拦截）`）。**禁**连续嵌套全角括号（如 `查询记录（异常已处置（放行））`）。
+- 非 QA 的 scenario pack（详情演示等）可沿用既有 `·` 命名，除非用户要求统一。
+
+---
+
+## 9. 校验与 PR
+
+```shell
+pnpm typecheck && pnpm build
+node scripts/verify-list-field-crypto.mjs
+node scripts/verify-miner-fee-profiles.mjs
+node scripts/verify-app-end-feedback.mjs
+node scripts/verify-user-created-data.mjs
+node scripts/verify-shell-debug-inspect-{naming,catalog,effect}.mjs
+```
+
+PR 须满足本文件 §1–§8、§2.4 pin、`general.mdc`（页面模板）、`motion.mdc`（动效）；无 showcase 复制、无 Eg* 根覆盖、无模块重复 Host。

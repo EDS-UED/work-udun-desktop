@@ -1,0 +1,59 @@
+.guideBody {
+  --detail-toolbar-guide-key-radius: var(--radius-xs);
+  --detail-toolbar-guide-key-icon-size: 8px;
+  margin: 0;
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+  color: var(--text-same-white-primary);
+}
+
+.guideKey {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  margin: 0 var(--spacing-05);
+  padding: 0;
+  border: none;
+  border-radius: var(--detail-toolbar-guide-key-radius);
+  background: var(--material-same-white-primary);
+  color: var(--stroke-same-black-primary);
+  vertical-align: middle;
+}
+
+.guideKeyIcon {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  width: var(--detail-toolbar-guide-key-icon-size) !important;
+  height: var(--detail-toolbar-guide-key-icon-size) !important;
+  min-width: var(--detail-toolbar-guide-key-icon-size);
+  min-height: var(--detail-toolbar-guide-key-icon-size);
+  max-width: var(--detail-toolbar-guide-key-icon-size);
+  max-height: var(--detail-toolbar-guide-key-icon-size);
+  color: var(--stroke-same-black-primary);
+  line-height: 0;
+}
+
+.guideKeyIcon :global(.eds-icon) {
+  display: block;
+  width: var(--detail-toolbar-guide-key-icon-size) !important;
+  height: var(--detail-toolbar-guide-key-icon-size) !important;
+  min-width: var(--detail-toolbar-guide-key-icon-size);
+  min-height: var(--detail-toolbar-guide-key-icon-size);
+  max-width: var(--detail-toolbar-guide-key-icon-size);
+  max-height: var(--detail-toolbar-guide-key-icon-size);
+}
+
+.guideKeyIcon :global(.eds-icon svg) {
+  display: block;
+  width: var(--detail-toolbar-guide-key-icon-size) !important;
+  height: var(--detail-toolbar-guide-key-icon-size) !important;
+  min-width: var(--detail-toolbar-guide-key-icon-size);
+  min-height: var(--detail-toolbar-guide-key-icon-size);
+  max-width: var(--detail-toolbar-guide-key-icon-size);
+  max-height: var(--detail-toolbar-guide-key-icon-size);
+}

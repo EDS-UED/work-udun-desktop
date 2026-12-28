@@ -1,0 +1,19 @@
+/* Shell Debug 预览缩放：初版 `--spacing-1` 绿条（命中区仍由 pointer hit-test 控制）。 */
+.shell-debug-preview-resize-hover {
+  position: fixed;
+  z-index: 10050;
+  pointer-events: none;
+  display: none;
+  width: var(--spacing-1);
+  height: var(--spacing-1);
+  background: color-mix(in srgb, var(--material-brand-primary) 24%, transparent);
+  box-sizing: border-box;
+}
+
+.shell-debug-preview-resize-hover.is-visible {
+  display: block;
+}
+
+.shell-debug-preview-resize-hover.is-active {
+  background: color-mix(in srgb, var(--material-brand-primary) 40%, transparent);
+}

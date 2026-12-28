@@ -1,0 +1,71 @@
+.formBlock {
+  composes: formStack from '../manage/webhook/WebhookCreateEditPage.module.css';
+}
+
+.fieldItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.toggleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  min-height: var(--scale-5);
+}
+
+.toggleText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.toggleTitle {
+  composes: typography-body-small-strong from global;
+  color: var(--text-base-primary);
+}
+
+.toggleDescription {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.modeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.policyWarning {
+  margin: 0;
+  composes: typography-footnote from global;
+  color: var(--text-warning);
+}
+
+.payoutBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.infoRow {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacing-1);
+  color: var(--text-base-secondary);
+}
+
+.infoIcon {
+  flex-shrink: 0;
+}
+
+.infoText {
+  margin: 0;
+  composes: typography-footnote from global;
+}

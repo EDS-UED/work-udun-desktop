@@ -1,0 +1,200 @@
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  width: 100%;
+}
+
+/* 段 index 0→序号 1 … 9→10，按方向取各自 10 色（sRGB 回退 + display-p3） */
+/* 收款方向：10 段色（#83d291 → #63abc8） */
+.host[data-direction='source'] {
+  --aml-exposure-tone-1: rgb(131 210 145);
+  --aml-exposure-tone-1: color(display-p3 0.5137 0.8235 0.5686);
+  --aml-exposure-tone-2: rgb(123 208 161);
+  --aml-exposure-tone-2: color(display-p3 0.4824 0.8157 0.6314);
+  --aml-exposure-tone-3: rgb(119 206 171);
+  --aml-exposure-tone-3: color(display-p3 0.4667 0.8078 0.6706);
+  --aml-exposure-tone-4: rgb(115 205 180);
+  --aml-exposure-tone-4: color(display-p3 0.451 0.8039 0.7059);
+  --aml-exposure-tone-5: rgb(112 204 189);
+  --aml-exposure-tone-5: color(display-p3 0.4392 0.8 0.7412);
+  --aml-exposure-tone-6: rgb(109 203 197);
+  --aml-exposure-tone-6: color(display-p3 0.4275 0.7961 0.7725);
+  --aml-exposure-tone-7: rgb(106 199 202);
+  --aml-exposure-tone-7: color(display-p3 0.4157 0.7804 0.7922);
+  --aml-exposure-tone-8: rgb(104 190 201);
+  --aml-exposure-tone-8: color(display-p3 0.4078 0.7451 0.7882);
+  --aml-exposure-tone-9: rgb(101 180 201);
+  --aml-exposure-tone-9: color(display-p3 0.3961 0.7059 0.7882);
+  --aml-exposure-tone-10: rgb(99 171 200);
+  --aml-exposure-tone-10: color(display-p3 0.3882 0.6706 0.7843);
+}
+
+:global(html[data-theme='dark']) .host[data-direction='source'] {
+  --aml-exposure-tone-1: rgb(63 101 70);
+  --aml-exposure-tone-1: color(display-p3 0.2471 0.3961 0.2745);
+  --aml-exposure-tone-2: rgb(59 100 77);
+  --aml-exposure-tone-2: color(display-p3 0.2314 0.3922 0.302);
+  --aml-exposure-tone-3: rgb(57 99 82);
+  --aml-exposure-tone-3: color(display-p3 0.2235 0.3882 0.3216);
+  --aml-exposure-tone-4: rgb(55 98 86);
+  --aml-exposure-tone-4: color(display-p3 0.2157 0.3843 0.3373);
+  --aml-exposure-tone-5: rgb(53 98 91);
+  --aml-exposure-tone-5: color(display-p3 0.2078 0.3843 0.3569);
+  --aml-exposure-tone-6: rgb(52 98 95);
+  --aml-exposure-tone-6: color(display-p3 0.2039 0.3843 0.3725);
+  --aml-exposure-tone-7: rgb(51 95 97);
+  --aml-exposure-tone-7: color(display-p3 0.2 0.3725 0.3804);
+  --aml-exposure-tone-8: rgb(50 91 97);
+  --aml-exposure-tone-8: color(display-p3 0.1961 0.3569 0.3804);
+  --aml-exposure-tone-9: rgb(48 86 97);
+  --aml-exposure-tone-9: color(display-p3 0.1882 0.3373 0.3804);
+  --aml-exposure-tone-10: rgb(47 82 96);
+  --aml-exposure-tone-10: color(display-p3 0.1843 0.3216 0.3765);
+}
+
+/* 出款方向：10 段色（#97b6ff → #e9a8ff） */
+.host[data-direction='destination'] {
+  --aml-exposure-tone-1: rgb(151 182 255);
+  --aml-exposure-tone-1: color(display-p3 0.5922 0.7137 1);
+  --aml-exposure-tone-2: rgb(155 158 255);
+  --aml-exposure-tone-2: color(display-p3 0.6078 0.6196 1);
+  --aml-exposure-tone-3: rgb(169 158 255);
+  --aml-exposure-tone-3: color(display-p3 0.6627 0.6196 1);
+  --aml-exposure-tone-4: rgb(182 160 255);
+  --aml-exposure-tone-4: color(display-p3 0.7137 0.6275 1);
+  --aml-exposure-tone-5: rgb(193 161 255);
+  --aml-exposure-tone-5: color(display-p3 0.7569 0.6314 1);
+  --aml-exposure-tone-6: rgb(202 163 255);
+  --aml-exposure-tone-6: color(display-p3 0.7922 0.6392 1);
+  --aml-exposure-tone-7: rgb(211 164 255);
+  --aml-exposure-tone-7: color(display-p3 0.8275 0.6431 1);
+  --aml-exposure-tone-8: rgb(219 166 255);
+  --aml-exposure-tone-8: color(display-p3 0.8588 0.651 1);
+  --aml-exposure-tone-9: rgb(226 167 255);
+  --aml-exposure-tone-9: color(display-p3 0.8863 0.6549 1);
+  --aml-exposure-tone-10: rgb(233 168 255);
+  --aml-exposure-tone-10: color(display-p3 0.9137 0.6588 1);
+}
+
+:global(html[data-theme='dark']) .host[data-direction='destination'] {
+  --aml-exposure-tone-1: rgb(72 87 184);
+  --aml-exposure-tone-1: color(display-p3 0.2824 0.3412 0.7216);
+  --aml-exposure-tone-2: rgb(74 76 184);
+  --aml-exposure-tone-2: color(display-p3 0.2902 0.298 0.7216);
+  --aml-exposure-tone-3: rgb(81 76 186);
+  --aml-exposure-tone-3: color(display-p3 0.3176 0.298 0.7294);
+  --aml-exposure-tone-4: rgb(87 77 188);
+  --aml-exposure-tone-4: color(display-p3 0.3412 0.302 0.7373);
+  --aml-exposure-tone-5: rgb(93 77 188);
+  --aml-exposure-tone-5: color(display-p3 0.3647 0.302 0.7373);
+  --aml-exposure-tone-6: rgb(97 78 189);
+  --aml-exposure-tone-6: color(display-p3 0.3804 0.3059 0.7412);
+  --aml-exposure-tone-7: rgb(101 79 190);
+  --aml-exposure-tone-7: color(display-p3 0.3961 0.3098 0.7451);
+  --aml-exposure-tone-8: rgb(105 80 191);
+  --aml-exposure-tone-8: color(display-p3 0.4118 0.3137 0.749);
+  --aml-exposure-tone-9: rgb(108 80 191);
+  --aml-exposure-tone-9: color(display-p3 0.4235 0.3137 0.749);
+  --aml-exposure-tone-10: rgb(112 81 192);
+  --aml-exposure-tone-10: color(display-p3 0.4392 0.3176 0.7529);
+}
+
+.track {
+  display: flex;
+  width: 100%;
+  height: var(--scale-2-5);
+  gap: var(--spacing-025);
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--material-card-subtle);
+  overflow: hidden;
+}
+
+.segment {
+  height: 100%;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 1;
+  flex-basis: 0;
+  border-radius: 0;
+}
+
+.segmentCapStart {
+  border-top-left-radius: var(--radius-full);
+  border-bottom-left-radius: var(--radius-full);
+}
+
+.segmentCapEnd {
+  border-top-right-radius: var(--radius-full);
+  border-bottom-right-radius: var(--radius-full);
+}
+
+.segmentToneLead {
+  background: var(--aml-exposure-tone-1);
+}
+
+.segmentToneFollow2 {
+  background: var(--aml-exposure-tone-2);
+}
+
+.segmentToneFollow3 {
+  background: var(--aml-exposure-tone-3);
+}
+
+.segmentToneFollow4 {
+  background: var(--aml-exposure-tone-4);
+}
+
+.segmentToneFollow5 {
+  background: var(--aml-exposure-tone-5);
+}
+
+.segmentToneFollow6 {
+  background: var(--aml-exposure-tone-6);
+}
+
+.segmentToneFollow7 {
+  background: var(--aml-exposure-tone-7);
+}
+
+.segmentToneFollow8 {
+  background: var(--aml-exposure-tone-8);
+}
+
+.segmentToneFollow9 {
+  background: var(--aml-exposure-tone-9);
+}
+
+.segmentToneFollow10 {
+  background: var(--aml-exposure-tone-10);
+}
+
+.segmentFiller {
+  background: var(--material-card-moderate);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1-5) var(--spacing-3);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.legendText {
+  composes: typography-footnote from global;
+  color: var(--text-base-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.legendSwatch {
+  width: var(--scale-2);
+  height: var(--scale-2);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}

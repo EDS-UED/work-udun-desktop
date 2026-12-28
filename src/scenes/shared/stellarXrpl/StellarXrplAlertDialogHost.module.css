@@ -1,0 +1,4 @@
+/* 紧接 standardBodyText 下方，顶边距 spacing-1；不再包一层 row。 */
+.learnMoreLink {
+  margin: var(--spacing-1) 0 0;
+}

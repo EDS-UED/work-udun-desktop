@@ -1,0 +1,89 @@
+.toolbarPage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbarPageAlignEnd {
+  align-items: flex-end;
+}
+
+.toolbarBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  box-sizing: border-box;
+}
+
+.toolbarLeading {
+  display: flex;
+  flex: 0 1 30%;
+  max-width: 30%;
+  align-items: center;
+  min-width: 0;
+}
+
+.toolbarStart {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.toolbarNav {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-2);
+  pointer-events: auto;
+}
+
+.toolbarCounter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toolbarCounterCurrent {
+  color: var(--text-base-primary);
+  font-size: var(--eds-footnote-size);
+  font-weight: var(--eds-footnote-strong-weight);
+  line-height: var(--eds-footnote-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbarCounterRest {
+  color: var(--text-base-secondary);
+  font-size: var(--eds-footnote-size);
+  font-weight: var(--eds-footnote-weight);
+  line-height: var(--eds-footnote-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.toolbarActionsRight {
+  justify-content: flex-end;
+  margin-left: auto;
+}

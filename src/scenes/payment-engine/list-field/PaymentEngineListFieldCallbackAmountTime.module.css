@@ -1,0 +1,73 @@
+.host {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hashLikeCombo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.cryptoInlineIcon {
+  composes: cryptoInlineIconLg from '@/scenes/tasks/list-field/listFieldInlineIcon.shared.module.css';
+}
+
+.titleRow :global(.eds-tag) {
+  flex-shrink: 0;
+}
+
+.titleRow :global(.eds-anchored-tooltip) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.titleRow.titleRowCompactTag :global(.eds-anchored-tooltip) {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.titleRowCompactTag {
+  width: auto;
+  max-width: 100%;
+}
+
+/* 尾列 combo：整块（主行+副行）在列宽内右对齐，主行保持 icon+金额+网络 Tag 同一行。 */
+.hostAlignEnd .hashLikeCombo {
+  align-items: flex-end;
+}
+
+.hostAlignEnd .titleRow {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.hostAlignEnd .titleRow :global(.eds-anchored-tooltip) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}

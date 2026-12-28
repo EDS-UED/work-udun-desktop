@@ -1,0 +1,52 @@
+/* 搜索头 padding 区点击也应聚焦输入（与 Filter 币种下拉一致）。 */
+.searchHeader {
+  cursor: text;
+}
+
+/* CryptoAddress 浮层菜单：别名 + 地址 + Tag 同一行省略，禁 boxLabelWrap 拆行。 */
+.menu:global(.eds-crypto-address-tooltip-menu) :global(.eds-flotation-menu-item.boxRootLabelWrap) {
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.menu:global(.eds-crypto-address-tooltip-menu) :global(.boxMainLabelWrap) {
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+.menu:global(.eds-crypto-address-tooltip-menu) :global(.boxLabel.boxLabelWrap) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-overflow: unset;
+}
+
+.menuAddressLine {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  /* 点选由 pickerRows capture + menuitem click；子树不参与命中。 */
+  pointer-events: none;
+}
+
+.menu:global(.eds-crypto-address-tooltip-menu) :global(.eds-flotation-menu-item) {
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.menuAddressLine :global(.addressLineHost),
+.menuAddressLine :global(.addressCellLine) {
+  flex-wrap: nowrap;
+}

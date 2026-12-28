@@ -1,0 +1,103 @@
+.field {
+  composes: fieldStack from './riskControlAutoRuleEntryAddField.shared.module.css';
+}
+
+.fieldTitle {
+  composes: typography-body-small from global;
+  font-weight: var(--eds-body-small-weight);
+  color: var(--text-base-primary);
+}
+
+.entryList {
+  composes: entryList from './riskControlAutoRuleEntryAddField.shared.module.css';
+}
+
+.entryRow {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--stroke-xs) solid var(--stroke-divider-page);
+  border-radius: var(--radius-sm);
+  transition: var(--motion-recipe-hover);
+}
+
+.entryRow:hover {
+  border-color: var(--stroke-outline-deep);
+}
+
+.entryDeleteButton {
+  flex-shrink: 0;
+}
+
+.entryMeta {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  min-height: var(--avatar-xl);
+}
+
+.entryCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-025);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.entryName {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.entryEmail {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.addRow {
+  composes: addRow from './riskControlAutoRuleEntryAddField.shared.module.css';
+}
+
+.addIconTriggerHost {
+  composes: addIconTriggerHost from './riskControlAutoRuleAddIconTrigger.shared.module.css';
+}
+
+.addIconTriggerExpanded {
+  composes: addIconTriggerExpanded from './riskControlAutoRuleAddIconTrigger.shared.module.css';
+}
+
+/**
+ * EgMemberTooltip 根节点默认 width:100%，在 option 卡片内会挡住同组滚动与点击；
+ * 仅包裹 Add 触发器占位（对齐 OutflowWalletPicker 的 inline 触发器）。
+ */
+.addPickerWrap {
+  display: inline-flex;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.addPickerWrap > :global(*) {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.addPickerWrap :global(.eds-flotation),
+.addPickerWrap :global(.eds-flotation > span) {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100%;
+  min-width: 0;
+}

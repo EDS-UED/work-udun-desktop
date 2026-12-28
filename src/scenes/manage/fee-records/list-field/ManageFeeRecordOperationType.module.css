@@ -1,0 +1,18 @@
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.statusTag {
+  flex-shrink: 0;
+}

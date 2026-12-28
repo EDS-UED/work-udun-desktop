@@ -1,0 +1,210 @@
+.formStack {
+  composes: formStack from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldBlock {
+  composes: fieldBlock from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldLabel {
+  composes: fieldLabel from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldLabelGroup {
+  composes: fieldLabelGroup from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldBlockContent {
+  composes: fieldBlockContent from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldBlockContentOptionCards {
+  composes: fieldBlockContentOptionCards from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.optionCardGroup {
+  composes: optionCardGroup from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldBlockContent.fieldBlockContentOptionCards {
+  margin-top: 0;
+}
+
+.queryTypeFollowupFields {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-4);
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--spacing-2);
+}
+
+/** 查询费用 / 温馨提示：保持 AML 页本地排版，不 composes 自动规则 fieldBlock。 */
+.feeSection,
+.reminderSection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.feeSectionContent,
+.reminderSectionContent {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: var(--spacing-1-5);
+}
+
+.embeddedPanelBody {
+  composes: embeddedPanelBody from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.cardBodyField {
+  composes: cardBodyField from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+  gap: var(--spacing-1);
+}
+
+/** 交易查询子字段标题 · 12px（footnote）；勿 composes 自动规则 cardBodySectionTitle（13px）。 */
+.cardBodySectionTitle {
+  composes: typography-footnote from global;
+  color: var(--text-base-primary);
+}
+
+.scopeFlotationHost {
+  composes: scopeFlotationHost from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.scopeFlotationTrigger {
+  composes: scopeFlotationTrigger from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.networkFlotationTrigger {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.currencyNetworkPickerHost {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.currencyNetworkPicker {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.currencyNetworkPicker :global(.eds-flotation) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.currencyNetworkPicker :global([class*='triggerRoot']) {
+  width: 100%;
+}
+
+.currencyNetworkPicker :global(.eds-flotation-trigger[class*='triggerSizeSm']) {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.currencyNetworkPicker :global([class*='triggerClearButton']) {
+  display: none;
+}
+
+.networkTriggerSymbol {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  overflow: hidden;
+}
+
+.networkTriggerSymbol :global(.eds-crypto),
+.networkTriggerSymbol :global([role='img']),
+.networkTriggerSymbol :global(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.serviceProviderLogo {
+  composes: serviceProviderLogo from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeLine {
+  composes: serviceProviderFeeLine from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeePrimaryCluster {
+  composes: serviceProviderFeePrimaryCluster from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeAmount {
+  composes: serviceProviderFeeAmount from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeSuffix {
+  composes: serviceProviderFeeSuffix from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderLearnMore {
+  composes: serviceProviderLearnMore from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeDivider {
+  composes: serviceProviderFeeDivider from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.queryFeeLine {
+  margin: 0;
+  color: var(--text-base-primary);
+}
+
+.queryFeeAmount {
+  composes: typography-title from global;
+  color: var(--text-base-primary);
+}
+
+.queryFeeNoPayment {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.sectionDivider {
+  width: 100%;
+}
+
+.warmReminderLabel {
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-strong-weight);
+  line-height: var(--eds-body-small-line-height);
+  color: var(--text-base-secondary);
+}
+
+.noticeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+  color: var(--text-base-secondary);
+}
+
+.noticeItem {
+  padding-inline-start: var(--spacing-05);
+}

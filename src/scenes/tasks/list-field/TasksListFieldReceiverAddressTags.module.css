@@ -1,0 +1,18 @@
+.root {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.anomalyTag {
+  flex-shrink: 0;
+}
+
+/** 与 EDS CryptoAddressTags.addressSideFeedbackTooltip 一致（详情灰 Tag hover 已直接用该 class）。 */
+.feedbackTooltip {
+  display: block;
+  padding: var(--spacing-1-5) var(--spacing-2);
+  max-width: 480px;
+}

@@ -1,0 +1,43 @@
+/* EgCryptoTooltip（FilterConditionCurrencyValue）搜索下拉壳，业务只挂内容区。 */
+
+.menu {
+  composes: menu from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.menuAdaptive {
+  composes: menuAdaptive from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.pickerRows {
+  composes: pickerRows from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.searchHeader {
+  composes: searchHeader from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+/* 与 FilterConditionCurrencyValue：搜索输入根节点铺满 searchHeader。 */
+.searchHeader > :global(*) {
+  width: 100%;
+  min-width: 0;
+}
+
+.headerDivider {
+  composes: headerDivider from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.listScrollFadeBottom {
+  composes: listScrollFadeBottom from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.optionListScroll {
+  composes: optionListScroll from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.optionListScrollEmpty {
+  composes: optionListScrollEmpty from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
+
+.optionList {
+  composes: optionList from '@eds/desktop-components/organisms/filter/FilterConditionCurrencyValue.module.css';
+}
