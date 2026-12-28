@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { EgIcon, EgIconButton, EgTooltip } from '@eds/desktop-components';
+import { useAppI18n } from '@/composables/useAppI18n';
+import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import {
+  RISK_CONTROL_LOG_ACTION_PLACEHOLDER,
+  riskControlLogRowHasActionButton,
+} from '@/scenes/risk-control/riskControlLogRowHasActionButton';
+import styles from './RiskControlLogGridActionCell.module.css';
+
+const props = defineProps<{
+  row: PaymentEngineRecordRow;
+}>();
+
+const emit = defineEmits<{
+  view: [];
+}>();
+
+const { ui } = useAppI18n();
+
+const showsView = computed(() => riskControlLogRowHasActionButton(props.row));
+
+function onViewClick() {
+  if (!showsView.value) return;
+  emit('view');
+}
+</script>
+
+<template>
+  <div :class="styles.actionCell" @click.stop>
+    <EgTooltip
+      v-if="showsView"
+      trigger="hover"
+      placement="bottom"
+      align="center"
+      panel-kind="flotation"
+      width-mode="adaptive"
+      height-mode="adaptive"
+      :scrollable="false"
+      close-on-scroll
+      boundary-selector=".eds-data-grid"
+      :open-delay="120"
+      :close-delay="80"
+      token-scope-class="desktopTokens"
+    >
+      <EgIconButton
+        shape="round"
+        size="sm"
+        tone="brand"
+        :label="ui('View')"
+        @click="onViewClick"
+      >
+        <EgIcon name="eds-eye" fit />
+      </EgIconButton>
+      <template #content>
+        <span :class="styles.tooltipLabel">{{ ui('View') }}</span>
+      </template>
+    </EgTooltip>
+    <span v-else :class="styles.placeholder">{{ RISK_CONTROL_LOG_ACTION_PLACEHOLDER }}</span>
+  </div>
+</template>

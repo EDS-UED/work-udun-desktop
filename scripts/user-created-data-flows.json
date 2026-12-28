@@ -1,0 +1,78 @@
+{
+  "$comment": "用户主动数据登记册：每个调用 showAppEndFeedback* 的源文件必须在此归类。persisted = 已写入会话真源并进 6h 线（modules 为 defineUserCreatedDataModule 的 id）；no-user-data = 成功动作不产生可再读的数据；pending-store = 应产生用户数据但尚无内存真源（待补，verify 仅告警）。",
+  "successFeedbackCallSites": {
+    "src/scenes/tasks/TasksDataListPage.vue": {
+      "kind": "persisted",
+      "modules": [
+        "tasks.signing",
+        "tasks.approval",
+        "transaction-records.wallet-send-on-chain"
+      ]
+    },
+    "src/scenes/shared/stellarXrpl/establishTrustlineGate.ts": {
+      "kind": "persisted",
+      "modules": ["establish-trustline", "tasks.signing"]
+    },
+    "src/scenes/risk-control/auto-rule/useRiskControlAutoRuleFlow.ts": {
+      "kind": "persisted",
+      "modules": ["risk-control.auto-rule"]
+    },
+    "src/scenes/risk-control/useRiskControlAmlRecordDetailFlow.ts": {
+      "kind": "persisted",
+      "modules": ["risk-control.aml-query-patches"]
+    },
+    "src/scenes/manage/overview/ManageOverviewPage.vue": {
+      "kind": "persisted",
+      "modules": ["manage.overview"]
+    },
+    "src/scenes/manage/overview/useManageOverviewAccountTransferFlow.ts": {
+      "kind": "persisted",
+      "modules": ["manage.fee-record-session", "manage.overview"]
+    },
+    "src/scenes/manage/overview/useManageOverviewGasProxyPaymentFlow.ts": {
+      "kind": "persisted",
+      "modules": ["manage.overview"]
+    },
+    "src/scenes/manage/webhook/WebhookModuleHost.vue": {
+      "kind": "persisted",
+      "modules": ["manage.webhook"]
+    },
+    "src/scenes/manage/team-api/ManageTeamApiModuleHost.vue": {
+      "kind": "persisted",
+      "modules": ["manage.team-api"]
+    },
+    "src/scenes/manage/member/ManageMemberModuleHost.vue": {
+      "kind": "persisted",
+      "modules": ["manage.member"]
+    },
+    "src/scenes/manage/role/ManageRoleModuleHost.vue": {
+      "kind": "persisted",
+      "modules": ["manage.role"]
+    },
+    "src/scenes/wallet/useWalletAddressRefreshFunds.ts": {
+      "kind": "no-user-data",
+      "reason": "刷新资金为只读查询，不产生记录"
+    },
+    "src/scenes/tasks/shared/TaskAddressDetailsPopup.vue": {
+      "kind": "no-user-data",
+      "reason": "导出文件，不改应用内数据"
+    },
+    "src/scenes/wallet/WalletSendPage.vue": {
+      "kind": "persisted",
+      "modules": ["wallet-send-transfer", "tasks.approval", "tasks.signing"]
+    },
+    "src/scenes/risk-control/blacklist/useRiskControlBlacklistCreateFlow.ts": {
+      "kind": "pending-store",
+      "reason": "黑名单创建应新增列表行，当前无内存真源"
+    },
+    "src/scenes/payment-engine/PaymentEngineDataListPage.vue": {
+      "kind": "pending-store",
+      "reason": "回调忽略 / 批处理应改记录状态，当前 mock 不落状态",
+      "ignoreReach": ["src/scenes/wallet/useAddressListDefaultScopeSeed.ts"]
+    },
+    "src/scenes/payment-engine/usePaymentEngineDetailFlow.ts": {
+      "kind": "pending-store",
+      "reason": "推单 / 回调忽略应改记录状态，当前 mock 不落状态"
+    }
+  }
+}

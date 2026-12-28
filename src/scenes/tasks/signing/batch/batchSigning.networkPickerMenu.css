@@ -1,0 +1,209 @@
+/**
+ * 网络选择 Flotation · 固定高度面板 + 标题区 + 列表独立滚动。
+ */
+
+.networkPickerRoot.desktopTokens.effect-flotation-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+html[data-theme='light'] .networkPickerRoot.desktopTokens.effect-flotation-box,
+html[data-theme='dark'] .networkPickerRoot.desktopTokens.effect-flotation-box {
+  padding: 0;
+}
+
+.networkPickerRows {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.networkPickerRoot:not(.networkPickerRootEmpty) {
+  align-self: stretch;
+}
+
+.networkPickerHeader {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: stretch;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-1);
+}
+
+/** EgTooltip 筛查方向：上 spacing-2 / 左右 spacing-3 / 下 spacing-1（8·12·4px）。 */
+.networkPickerHeaderAutoRuleDirection {
+  padding: var(--spacing-2) var(--spacing-3) var(--spacing-1);
+}
+
+.networkPickerHeaderAutoRuleDirection p {
+  margin: 0;
+}
+
+/** 13px → Body Small；60% → `--text-base-secondary`（eds-base / .6）。 */
+.networkPickerAutoRuleDirectionHint {
+  color: var(--text-base-secondary);
+}
+
+/** 筛查方向 Tooltip：内容随高，勿撑满固定面板。 */
+.networkPickerRowsAutoRuleDirection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.networkPickerListAutoRuleDirection {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-3) var(--spacing-3);
+}
+
+.networkPickerAutoRuleDirectionCardCell {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/**
+ * AML 方向卡图标底：40×40=`--avatar-2xl`、大圆角（对齐 AML 查询结果 / 处置建议 actionCardIconShell）。
+ * 内图标 `--icon-sm` 槽 + fit。
+ */
+.networkPickerAutoRuleDirectionIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-2xl);
+  height: var(--avatar-2xl);
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  box-shadow: var(--eds-shadow-subtle);
+}
+
+/*
+ * 设计 sm = `--icon-sm`（12px）；EgIcon prop size=sm 为 16px（--icon-md）。
+ * 在 12px 槽内 fit（对齐 CopyActionIconButton / EgIconButton xs），勿 fit 撑满 40×40 底。
+ */
+.networkPickerAutoRuleDirectionIconGlyph {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: inherit;
+}
+
+.networkPickerAutoRuleDirectionIconInflow {
+  background: var(--material-brand-primary);
+  color: var(--text-same-white-primary);
+}
+
+.networkPickerAutoRuleDirectionIconOutflow {
+  background: var(--material-match-primary);
+  color: var(--text-same-white-primary);
+}
+
+
+.networkPickerHeaderDivider {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 100%;
+}
+
+.networkPickerListScroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.networkPickerListScroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.networkPickerRootEmpty {
+  align-self: stretch;
+}
+
+/** EgDataList.module.css · .emptyInner / .emptyIcon / .emptyText */
+.networkPickerEmptyInner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: var(--spacing-12) var(--spacing-10) var(--spacing-14);
+}
+
+.networkPickerEmptyIcon {
+  width: var(--avatar-xl);
+  height: var(--avatar-xl);
+  color: var(--text-base-quaternary);
+}
+
+.networkPickerEmptyText {
+  margin: 0;
+  max-width: 100%;
+  text-align: center;
+  color: var(--text-base-tertiary);
+}
+
+.networkPickerList {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: var(--spacing-1);
+}
+
+.networkPickerRowWrap {
+  min-width: 0;
+}
+
+.networkPickerRowWrap > * {
+  width: 100%;
+}
+
+.networkPickerListScrollFadeBottom {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 var(--spacing-2));
+  mask-image: linear-gradient(to top, transparent 0, #000 var(--spacing-2));
+  transition: var(--motion-recipe-scroll-fade);
+}

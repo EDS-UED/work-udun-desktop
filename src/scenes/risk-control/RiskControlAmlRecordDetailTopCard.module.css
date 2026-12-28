@@ -1,0 +1,136 @@
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-0);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.entityHeadlineGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.entityHeadlineBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.entityNameRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.entityNameMain {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.entityName {
+  color: var(--text-base-primary);
+}
+
+.scoreMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--spacing-1);
+}
+
+.scoreMetaSubtext {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  color: var(--text-base-secondary);
+  overflow-wrap: anywhere;
+}
+
+/** 12px Footnote · weight 500 · 60% */
+.scoreMetaSubtextRuleName {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-secondary);
+}
+
+/** 分级阈值数字 · footnote strong · primary 100% · 左右 spacing-05 */
+.scoreMetaSubtextThreshold {
+  margin-inline: var(--spacing-05);
+  color: var(--text-base-primary);
+  font-size: var(--eds-footnote-size);
+  font-weight: var(--eds-footnote-strong-weight);
+  line-height: var(--eds-footnote-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.scoreLabel {
+  color: var(--text-base-primary);
+  font-weight: var(--eds-body-small-weight);
+}
+
+.metaDivider {
+  align-self: center;
+  flex-shrink: 0;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+}
+
+.scoreValueDanger {
+  color: var(--status-danger);
+}
+
+.scoreValueWarning {
+  color: var(--status-warning);
+}
+
+.scoreValueSuccess {
+  color: var(--status-success);
+}
+
+.scoreValueNa {
+  color: var(--text-base-secondary);
+}
+
+.scoreDenominator {
+  color: var(--text-base-primary);
+}
+
+.providerLogo {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  height: var(--scale-7);
+  max-width: 140px;
+}
+
+.providerFallback {
+  flex-shrink: 0;
+  color: var(--text-base-primary);
+}

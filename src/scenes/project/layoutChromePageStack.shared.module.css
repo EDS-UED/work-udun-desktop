@@ -1,0 +1,124 @@
+/* 勿设 display:flex — 须保留全局 .motion-page-stack 的 grid 叠层，否则 motion-page 不进出场。 */
+.pageStack {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 整页列表↔详情：motion-page 须撑满 stack，与 batchSigning.batchPopupPageStackFill 一致。 */
+.pageStack > :global(.motion-page) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--box-page);
+}
+
+.pageContent {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* 整页 motion-page：ToolBar + 正文 + Paginer 同壳，不走 EgLayout overlay inset。 */
+.pageChrome {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--box-page);
+}
+
+.pageChromeToolbar {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/** 空 slot 不占高（如 WaaS 外层 stack 无 list-toolbar）；有 ToolBar 时保留行高。 */
+.pageChromeToolbar:has(:global(.eds-tool-bar)) {
+  min-height: var(--scale-15);
+}
+
+.pageChromeBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/** 内嵌 stack 列表区：与 egDataListPageShell.listRegion 一致，让 EgDataList 吃满剩余高。 */
+.pageChromeBody > :global(*) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.pageChromePaginer {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+/** @deprecated 勿新用 — 配置表单底栏见 §6.7 · EgComboPageButton（page-chrome）。 */
+.createFormPaginer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.createFormPaginerDivider {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.createFormPaginerChrome {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--scale-13);
+  padding-block: var(--spacing-0);
+  padding-inline: var(--spacing-4) var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.createFormPaginerActionRow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-3) var(--spacing-6) var(--spacing-5);
+}
+
+.createFormPaginerActionGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-left: 28px;
+}

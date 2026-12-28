@@ -1,0 +1,150 @@
+.dataListNest {
+  composes: dataListNest from '../shared/egDataListPageShell.module.css';
+}
+
+.dataListNestIntegrated {
+  /* 标记：内嵌 LayoutChromePageStack（list↔详情/配置页） */
+}
+
+/** 仅任务记录等内嵌 list↔详情 stack；勿作用于普通列表 EgLayout（避免顶栏空白）。 */
+.dataListNestIntegrated :deep(.eds-layout [class*='_main_'] [class*='_body_']) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 须保留 EDS grid 叠层（勿 align-content:start）；Fill 高度见 layoutChromePageStack.pageStack。 */
+.dataListNestIntegrated :deep(.motion-page-stack[class*='pageStack']) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.toolbarSlotHost,
+.paginerSlotHost {
+  position: relative;
+  width: 100%;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.listHost {
+  composes: listRegion from '../shared/egDataListPageShell.module.css';
+}
+
+.listHost :global(.eds-data-grid) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/** 日志表：勿让 `table min-width:100%` 把序号列从 64px 撑宽（列宽以 colgroup 真值为准）。 */
+.listHostLogs :global(.eds-data-grid [class*='_table_']) {
+  min-width: 0;
+}
+
+/** 事件列 list-field：单行落在 EgDataGrid 固定行高内，勿撑高 tr。 */
+.logEventCellHost {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.listHostLogs :global(.eds-data-grid [class*='_bodyRow_']) {
+  height: var(--eds-data-grid-row-height);
+  max-height: var(--eds-data-grid-row-height);
+}
+
+.listHostLogs :global(.eds-data-grid [class*='_bodyCell_']) {
+  max-height: var(--eds-data-grid-row-height);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.gridBatchBar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-shrink: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.gridBatchCount {
+  composes: typography-body-small from global;
+  color: var(--text-base-secondary);
+}
+
+.gridBatchAction {
+  display: contents;
+}
+
+
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.cellPrimary {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.cellOverflowText {
+  composes: typography-body-medium from global;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-base-primary);
+}
+
+.cellSecondary {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.amountPrimary {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.amountSecondary {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.amountLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.cryptoCell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.statItem {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}

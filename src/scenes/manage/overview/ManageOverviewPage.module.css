@@ -1,0 +1,404 @@
+.overviewNest {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.overviewNest :deep(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.overviewNest :deep(.eds-tool-bar) {
+  flex-shrink: 0;
+}
+
+.scrollBody {
+  composes: layoutChromeScroll from '../../project/layoutChromePage.shared.module.css';
+  position: relative;
+}
+
+.toolbarSlotHost {
+  position: relative;
+  width: 100%;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-1) 0 var(--spacing-4);
+  box-sizing: border-box;
+}
+
+.assetHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2-5);
+  padding: 0 var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.assetLabelRow,
+.balanceValueRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.summaryTitleRow,
+.gasAccountTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.gasAccountDescription {
+  composes: typography-footnote from global;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-base-secondary);
+}
+
+.strategyText {
+  margin: 0;
+  color: var(--text-base-secondary);
+}
+
+.gasProxyPaymentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.gasProxyPaymentLabel {
+  composes: typography-footnote from global;
+  flex-shrink: 0;
+  color: var(--text-base-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.totalBalanceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.totalBalanceButton {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.totalBalanceButton:focus-visible {
+  outline: var(--stroke-xs) solid var(--stroke-focus);
+  outline-offset: var(--spacing-05);
+  border-radius: var(--radius-xs);
+}
+
+.totalBalanceMask {
+  margin: 0;
+  max-height: var(--avatar-2xl);
+  overflow: hidden;
+  color: var(--text-base-primary);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-2);
+}
+
+.summaryGridSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.summaryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  min-width: 0;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-md);
+  background: var(--material-card-subtle);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.summaryCard:hover {
+  background-color: var(--event-hover);
+}
+
+.summaryCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.summaryCardAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.visibilityButton {
+  flex-shrink: 0;
+}
+
+.visibilityButton:global(.eds-icon-button:hover),
+.visibilityButton:global(.eds-icon-button:active) {
+  background-color: var(--event-hover);
+}
+
+.accountInfoTooltip {
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.infoButton {
+  flex-shrink: 0;
+}
+
+.infoButton:global(.eds-icon-button:hover),
+.infoButton:global(.eds-icon-button:active) {
+  background-color: var(--event-hover);
+}
+
+.infoButton:global(.eds-icon-button:focus-visible),
+.accountInfoTooltip :global([data-eds-tooltip-open]) .infoButton:global(.eds-icon-button) {
+  background-color: var(--event-focus);
+}
+
+.iconOutline,
+.iconFill {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.iconFill {
+  display: none;
+}
+
+.infoButton:hover .iconOutline,
+.accountInfoTooltip :global([data-eds-tooltip-open]) .iconOutline {
+  display: none;
+}
+
+.infoButton:hover .iconFill,
+.accountInfoTooltip :global([data-eds-tooltip-open]) .iconFill {
+  display: inline-flex;
+}
+
+.fieldOvfHintHost :global(.eds-hover-tooltip-trigger__target::after) {
+  content: none;
+  display: none;
+}
+
+.fieldOvfHintHost :global(.eds-hover-tooltip-trigger__target),
+.fieldOvfHintHost :global(.eds-hover-tooltip-trigger:hover .eds-hover-tooltip-trigger__target),
+.fieldOvfHintHost
+  :global(.eds-hover-tooltip-trigger--focus:focus-within .eds-hover-tooltip-trigger__target) {
+  color: inherit;
+}
+
+.summaryAmount {
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.gasBalanceRow {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.gasBalanceLabel {
+  flex-shrink: 0;
+  color: var(--text-base-secondary);
+  white-space: nowrap;
+}
+
+.gasBalanceValue {
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.summaryAmount {
+  font-weight: var(--weight-medium);
+}
+
+.sectionDividerInset {
+  flex-shrink: 0;
+  margin: var(--spacing-6) 0;
+  padding: 0 var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.gasSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: 0 var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.gasAccountRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-025);
+}
+
+.legalDisclaimer {
+  margin: var(--spacing-6) 0 0;
+  padding: 0 var(--spacing-6);
+  font-size: var(--eds-bar-size);
+  font-weight: var(--eds-bar-weight);
+  line-height: var(--eds-bar-line-height);
+  text-align: center;
+  color: color-mix(in srgb, var(--text-base-primary) 40%, transparent);
+}
+
+.sectionTitle {
+  margin: 0;
+  padding-left: var(--spacing-3);
+  color: var(--text-base-primary);
+}
+
+.gasAccountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  min-width: 0;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  composes: motion-ease is-paint from global;
+}
+
+.gasAccountRow:hover {
+  background: var(--event-hover);
+}
+
+.gasCryptoHost {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--avatar-xl);
+  height: var(--avatar-xl);
+}
+
+.gasAccountLeading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.gasAccountCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.gasAccountTextStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.gasAccountTrailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.gasBalanceDetailsStack {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: end;
+  gap: var(--spacing-05);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.gasBalanceDetailsStack > .gasBalanceLinkSubmissionRow {
+  grid-row: 2;
+}
+
+.gasBalanceLinkSubmissionRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: flex-end;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: var(--spacing-2);
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.gasBalanceFormSubmission {
+  flex-shrink: 0;
+  width: auto;
+  max-width: none;
+  min-width: auto;
+}
+
+.balanceValueRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+

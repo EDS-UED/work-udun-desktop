@@ -1,0 +1,282 @@
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page :deep(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scrollBody {
+  composes: layoutChromeScroll from '../project/layoutChromePage.shared.module.css';
+}
+
+.content {
+  composes: tabPanel from '../waas-project/settings/waasSettings.shared.module.css';
+  padding-top: var(--spacing-2);
+}
+
+.settingsItems {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.settingsItemsInset {
+  box-sizing: border-box;
+  padding-inline: var(--spacing-3);
+}
+
+.memberStrip {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: 0 var(--spacing-6) var(--spacing-3);
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.memberChip,
+.memberActionChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  flex-shrink: 0;
+  width: var(--scale-15);
+  min-width: var(--scale-15);
+  max-width: var(--scale-15);
+}
+
+/* 与 EgNavBar `avatarHost` 一致：透明描边槽 + hover 品牌色外圈。 */
+.memberAvatarHost {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--spacing-025);
+  border: var(--stroke-xl) solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  composes: motion-ease is-paint from global;
+}
+
+.memberAvatarHost:hover {
+  border-color: color-mix(in display-p3, var(--stroke-color-brand) 40%, transparent);
+}
+
+.memberAvatarHost:focus {
+  outline: none;
+}
+
+.memberAvatarHost:focus-visible {
+  outline: var(--stroke-sm) solid var(--stroke-color-brand);
+  outline-offset: var(--spacing-025);
+}
+
+/* typography-bar 为 scale(0.5)；宿主定宽裁剪，内层 200% 宽对齐列宽后做省略。 */
+.memberChipLabelHost {
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.memberChipLabel {
+  composes: typography-bar from global;
+  display: block;
+  box-sizing: border-box;
+  width: 200%;
+  max-width: 200%;
+  margin-inline: -50%;
+  overflow: hidden;
+  font-weight: var(--weight-regular);
+  color: var(--text-base-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.memberActionButtonCore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-xl);
+  height: var(--avatar-xl);
+  border-radius: var(--radius-full);
+  background-color: var(--material-card-moderate);
+  color: var(--stroke-base-secondary);
+}
+
+.thresholdValueRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-05);
+}
+
+.shardStatusRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.shardStatusDot {
+  flex-shrink: 0;
+  width: var(--scale-2);
+  height: var(--scale-2);
+  border-radius: var(--radius-full);
+  background-color: var(--status-danger);
+}
+
+.shardActions {
+  composes: actionCell from '../waas-project/list-field/WaasListFieldSubAddressActions.module.css';
+}
+
+.currencyIconRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-05);
+}
+
+.currencyIconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.currencyOverflow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--scale-5);
+  height: var(--scale-5);
+  min-width: var(--scale-5);
+  min-height: var(--scale-5);
+  border-radius: var(--radius-full);
+  background: var(--material-card-deep);
+  font-size: var(--eds-bar-size);
+  font-weight: var(--eds-bar-weight);
+  line-height: var(--eds-bar-line-height);
+  color: var(--text-base-secondary);
+}
+
+.inlineLabelWithHint {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-05);
+  min-width: 0;
+  color: var(--text-base-primary);
+}
+
+.authRecordSection :deep([class*='headingRow']) {
+  padding: var(--spacing-2) var(--spacing-6) 0;
+  margin-bottom: 0;
+}
+
+.authHintShell {
+  box-sizing: border-box;
+  padding: 0 var(--spacing-6) var(--spacing-3);
+}
+
+.authMemberRow {
+  padding: 0 var(--spacing-3);
+}
+
+.authMemberInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: var(--spacing-3);
+  row-gap: var(--spacing-1);
+  align-items: center;
+  width: 100%;
+  min-height: var(--scale-11);
+  padding: var(--spacing-2-5) var(--spacing-3);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  composes: motion-ease is-paint from global;
+}
+
+.authMemberInner:hover {
+  background: var(--event-hover);
+}
+
+.authMemberIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.authMemberTitleRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.authMemberName {
+  composes: typography-body-medium from global;
+  font-weight: var(--weight-regular);
+  color: var(--text-base-primary);
+}
+
+.authMemberEmail {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  text-align: start;
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.authMemberTrailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-1);
+  align-self: center;
+  grid-column: 2;
+  grid-row: 1 / -1;
+}
+
+.authMemberTrailingLabel {
+  composes: typography-body-small from global;
+  font-weight: var(--weight-regular);
+  color: var(--text-base-primary);
+}
+
+.authMemberExpandIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin-inline-end: var(--spacing-1-5);
+  color: var(--text-base-secondary);
+}

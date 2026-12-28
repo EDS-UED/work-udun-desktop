@@ -1,0 +1,34 @@
+.host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.segment {
+  composes: typography-body-small from global;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  color: var(--text-base-primary);
+}
+
+.crypto {
+  flex-shrink: 0;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+}
+
+.symbol {
+  white-space: nowrap;
+}
+
+.divider {
+  flex-shrink: 0;
+  align-self: center;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+}

@@ -1,0 +1,254 @@
+.detailHost {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.detailPageStack {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.detailPageStack > :global(.motion-page-stack) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  align-content: start;
+}
+
+.detailPageStack > :global(.motion-page-stack) > :global(.motion-page) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--box-page);
+}
+
+.headlineFiat {
+  color: var(--text-base-secondary);
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-strong-weight);
+  line-height: var(--eds-body-small-line-height);
+}
+
+.detailHost:has([data-aml-record-top-card]) :global([class*='headlineMain']) {
+  align-self: stretch;
+  width: 100%;
+  gap: var(--spacing-3);
+}
+
+/** AML 详情：实体 TopCard + Tab 为公共头，随 Detail 滚动吸顶（EDS headlineSticky）。 */
+.detailHost:has([data-aml-record-top-card]) :global(.eds-detail header[class*='headlineSticky']) {
+  z-index: 2;
+  background: var(--box-page);
+}
+
+/** EgDetail headlineMain 内 eyebrow 插槽：对齐 EDS `.eyebrow` 排版，不额外包一层 group。 */
+.detailHeadlineEyebrowHost {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* eyebrow + 金额 + 额度 Streamer 同组：复用 EDS headlineMain 纵向 gap。 */
+.detailHost :global([class*='headlineMain'][data-detail-headline-with-streamer]) {
+  align-self: stretch;
+  width: 100%;
+}
+
+.detailHeadlineQuotaStreamerHost {
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.detailHeadlineQuotaStreamer {
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.detailHeadlineQuotaStreamer:global(.eds-streamer) {
+  height: auto;
+}
+
+.detailHeadlineQuotaStreamer :global(.eds-streamer__text) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.detailEyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  color: var(--text-base-primary);
+  font-size: var(--eds-body-small-strong-size);
+  font-weight: var(--eds-body-small-strong-weight);
+  line-height: var(--eds-body-small-strong-line-height);
+  text-align: left;
+}
+
+.detailEyebrowDivider {
+  flex-shrink: 0;
+  align-self: center;
+  height: var(--scale-3);
+  min-height: var(--scale-3);
+  max-height: var(--scale-3);
+}
+
+/* EgDetail toolbar：module 分割线常驻（默认仅 scrollOverflows 时显示）。 */
+.detailHost :global(.eds-detail > footer .eds-divider) {
+  opacity: 1;
+  background: var(--stroke-divider-module);
+}
+
+/*
+ * 有 append 第二分区（审批进度等）时去掉 sections 底 padding，由 append 顶 padding 承接 gap-4。
+ * 无 append 的详情（如交易记录）须保留 EDS Detail `.sections` 默认 padding。
+ */
+.detailHost:has(:global(.eds-detail [class*='append'])) :global(.eds-detail [class*='sections']) {
+  padding-bottom: 0;
+}
+
+/*
+ * append 第二分区 — 数值对齐 EgDetail Detail.module.css
+ * (.sections / .sectionDivider / .sectionContent / .sectionTitle*)
+ */
+
+.appendSection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-5);
+  width: 100%;
+  padding: var(--spacing-4) var(--spacing-3) var(--spacing-5);
+  box-sizing: border-box;
+}
+
+/** AML 交易对手风险 Tab：Tab 与 EgDataList 顶距 0（勿用于风险画像 append）。 */
+.appendSectionTabFlushTop {
+  padding-top: var(--spacing-0);
+}
+
+/** 交易对手风险 Tab：append 撑满 Popup 剩余高度，列表区 flex 吃满、分页贴 Popup 底。 */
+.appendSection:global([data-aml-risk-trace-append]) {
+  flex: 1 1 auto;
+  gap: var(--spacing-0);
+  min-height: 0;
+  padding-inline: var(--spacing-0);
+  padding-bottom: var(--spacing-0);
+  background: var(--box-page);
+}
+
+.detailHost:has([data-aml-risk-trace-append]) :global(.eds-detail [class*='scrollContent']),
+.detailHost:has([data-aml-risk-trace-append]) :global(.eds-detail [class*='scrollBody']) {
+  min-height: 0;
+}
+
+.detailHost:has([data-aml-risk-trace-append]) :global(.eds-detail [class*='scrollPageHost']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detailHost:has([data-aml-risk-trace-append]) :global(.eds-detail [class*='motion-layout-content']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detailHost:has([data-aml-risk-trace-append]) :global(.eds-detail [class*='append']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--box-page);
+}
+
+.detailHost:has([data-aml-risk-profile-empty]) :global(.eds-detail [class*='scrollPageHost']) {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailHost:has([data-aml-risk-profile-empty]) :global(.eds-detail [class*='motion-layout-content']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detailHost:has([data-aml-risk-profile-empty]) :global(.eds-detail [class*='append']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--box-page);
+}
+
+.appendSection:global([data-aml-risk-profile-empty]) {
+  padding-bottom: var(--spacing-0);
+}
+
+/**
+ * AML 交易对手风险 Tab：列表区定高 + EgDataList 内滚（表头 sticky），分页在文档流中。
+ */
+.detailHost:has([data-aml-risk-trace-append]) [data-aml-risk-trace-list-shell] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sectionDivider {
+  flex-shrink: 0;
+  width: calc(100% - 2 * var(--spacing-3));
+  margin-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.sectionContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-025);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sectionTitleRow {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.sectionTitle {
+  margin: 0;
+  padding: var(--spacing-1) 0 var(--spacing-2) var(--spacing-3);
+  box-sizing: border-box;
+  color: var(--text-base-primary);
+  font-size: var(--eds-body-small-strong-size);
+  font-weight: var(--eds-body-small-strong-weight);
+  line-height: var(--eds-body-small-strong-line-height);
+}

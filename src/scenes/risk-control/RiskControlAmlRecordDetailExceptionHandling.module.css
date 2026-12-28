@@ -1,0 +1,120 @@
+.host {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  width: 100%;
+  padding-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.actionCardRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--spacing-3);
+  width: 100%;
+}
+
+.actionCard {
+  composes: motion-ease is-paint from global;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-6);
+  min-width: min(100%, calc(var(--scale-30) + var(--scale-10)));
+  max-width: 100%;
+  padding: var(--spacing-4) var(--spacing-5);
+  border: var(--stroke-xs) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--material-card-shallow);
+  box-sizing: border-box;
+  transition: var(--motion-recipe-hover);
+}
+
+.actionCard:hover {
+  background-color: var(--event-hover);
+}
+
+.actionCardHead {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: 100%;
+  min-width: 0;
+}
+
+.actionCardAction {
+  flex-shrink: 0;
+  margin-top: auto;
+  margin-bottom: var(--spacing-2);
+}
+
+/** 与查询结果处置建议卡一致：40×40 + 16px 图标。 */
+.actionCardIconShell {
+  margin-top: var(--spacing-2);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-2xl);
+  height: var(--avatar-2xl);
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--material-same-white-tertiary);
+  box-shadow: var(--eds-shadow-subtle);
+  color: var(--text-base-primary);
+}
+
+.actionCardIconGlyph {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: inherit;
+}
+
+.actionCardIconShellReject {
+  color: var(--stroke-color-danger);
+}
+
+.actionCardCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-05);
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.actionTitle {
+  composes: typography-body-medium from global;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  color: var(--text-base-primary);
+  text-align: center;
+}
+
+.actionDesc {
+  composes: typography-footnote from global;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-weight: var(--eds-footnote-weight);
+  color: var(--text-base-secondary);
+  text-align: center;
+}

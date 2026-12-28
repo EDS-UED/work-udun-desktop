@@ -1,0 +1,144 @@
+.page {
+  composes: page from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.pageEmbedded {
+  composes: pageEmbedded from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.pageShell {
+  composes: pageShell from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.formScroll {
+  composes: formScroll from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.formScrollEmbedded {
+  composes: formScrollEmbedded from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  width: 100%;
+  max-width: 560px;
+  margin-left: 28px;
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  width: 100%;
+}
+
+.verifyFieldBlock {
+  gap: var(--spacing-2-5);
+}
+
+.fieldLabel {
+  composes: typography-body-small-strong from global;
+  color: var(--text-base-primary);
+}
+
+.fieldBlockContent {
+  composes: fieldBlockContent from '../../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.fieldBlockContentOptionCards {
+  composes: fieldBlockContentOptionCards from '../../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.optionCardGroup {
+  composes: optionCardGroup from '../../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.verifyActionStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-1-5);
+  width: 100%;
+}
+
+.verifyButtonHost {
+  display: flex;
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: var(--control-height-lg);
+  align-items: center;
+}
+
+.verifyButtonHost :global(.eds-button) {
+  padding: var(--spacing-2) var(--spacing-4);
+  font-weight: var(--eds-body-medium-weight);
+}
+
+.verifyButtonHostSuccess :global(.eds-button:disabled) {
+  background-color: var(--material-card-moderate);
+  border-color: transparent;
+  color: var(--status-success);
+  cursor: default;
+}
+
+.verifyButtonHostSuccess :global(.eds-button) :global(.eds-icon) {
+  color: var(--status-success);
+}
+
+.verifyButtonHostSuccess :global(.eds-button) :global(.eds-icon .eds-i-f),
+.verifyButtonHostSuccess :global(.eds-button) :global(.eds-icon path) {
+  fill: var(--status-success);
+}
+
+/* eds-website · EgIcon：--eds-icon-stroke-screen + color（线稿）；EDS 无 secondary fillTone → 仅 .eds-i-f */
+.verifyButtonIconWebsite {
+  --eds-icon-stroke-screen: var(--stroke-md);
+  color: var(--material-base-primary);
+}
+
+.verifyButtonHost :global(.eds-button) .verifyButtonIconWebsite :global(.eds-i-f) {
+  fill: var(--material-base-secondary);
+}
+
+.verifyButtonIconLoading {
+  animation: webhookVerifyButtonSpin var(--motion-duration-spin-slow) var(--motion-easing-linear)
+    infinite;
+}
+
+@keyframes webhookVerifyButtonSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:global(.verifyFeedback-enter-active),
+:global(.verifyFeedback-leave-active) {
+  transition: opacity var(--motion-duration-fade) var(--motion-easing-standard);
+}
+
+:global(.verifyFeedback-enter-from),
+:global(.verifyFeedback-leave-to) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verifyButtonIconLoading {
+    animation: none;
+  }
+
+  :global(.verifyFeedback-enter-active),
+  :global(.verifyFeedback-leave-active) {
+    transition: none;
+  }
+}
+
+.verifyFeedback {
+  width: 100%;
+}
+
+.pageFooter {
+  composes: pageFooter from '../../project/layoutChromeConfigFormPage.shared.module.css';
+}

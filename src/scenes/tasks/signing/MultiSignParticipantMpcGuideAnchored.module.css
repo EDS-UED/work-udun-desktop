@@ -1,0 +1,24 @@
+.triggerMetrics {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.guideSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+  width: 100%;
+}
+
+.guideBody {
+  margin: 0;
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+  color: var(--text-same-white-primary);
+}
+
+.guideAction {
+  align-self: flex-end;
+}

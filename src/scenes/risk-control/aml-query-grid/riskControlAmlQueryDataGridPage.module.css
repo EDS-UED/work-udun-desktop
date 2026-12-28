@@ -1,0 +1,25 @@
+.dataGridNest {
+  composes: dataListNest from '@/scenes/shared/egDataListPageShell.module.css';
+}
+
+.dataGridNest :global(.eds-data-grid) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.listRegion {
+  composes: listRegion from '@/scenes/shared/egDataListPageShell.module.css';
+}
+
+.toolbarSlotHost {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.paginerSlotHost {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+}

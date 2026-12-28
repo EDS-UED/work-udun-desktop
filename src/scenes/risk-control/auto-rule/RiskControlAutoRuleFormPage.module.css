@@ -1,0 +1,315 @@
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  width: 100%;
+  max-width: 560px;
+  margin-left: 28px;
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.fieldBlockContent {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: var(--spacing-1-5);
+}
+
+.fieldBlockContentOptionCards {
+  gap: 0;
+}
+
+.fieldBlockContent.fieldBlockContentOptionCards {
+  gap: 0;
+}
+
+.optionCardGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-025);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  border: var(--stroke-xs) solid var(--stroke-divider-page);
+  box-sizing: border-box;
+}
+
+/** 带 embedded 配置项选中时：绿底在 group 壳上，不在 optionExpanded。 */
+.optionCardGroup:has(:global([class*='optionExpanded'])) {
+  background: var(--event-focus-brand-subtle);
+  border-color: transparent;
+}
+
+.optionCardGroup :global([class*='optionExpanded']) {
+  background-color: transparent;
+}
+
+/** option 卡片内成员 Add：勿让 EgMemberTooltip 全宽层 intercept 滚动/点击。 */
+.optionCardGroup :global([class*='bodyPanel']) [class*='addPickerWrap'] {
+  position: relative;
+  z-index: 1;
+}
+
+/** embedded 展开区与下一选项间距；组内最后一项不加底外边距。 */
+.optionCardGroup > :global(*:not(:last-child)) :global([class*='bodyPanel']) {
+  margin-bottom: var(--spacing-2);
+}
+
+.optionCardList {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+}
+
+/** 组内标题：与 option 行同属 `optionCardGroup` 边框内。 */
+.outflowRuleTypeLabel {
+  composes: typography-body-small-strong from global;
+  color: var(--text-base-secondary);
+  margin: var(--spacing-1) var(--spacing-2);
+}
+
+/** 仅占位 @click.stop；纵向间距由 OptionCard `bodyPanel` 的 gap-5 承担。 */
+.embeddedPanelBody {
+  display: contents;
+}
+
+.cardBodyChecksSection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.cardBodySectionTitle {
+  composes: typography-body-small from global;
+  font-weight: var(--eds-body-small-weight);
+  color: var(--text-base-primary);
+}
+
+.cardBodyChecks {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.cardBodyCheckRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.cardBodyCheckRow :global(.eds-decide:focus),
+.cardBodyCheckRow :global(.eds-decide:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.cardBodyCheckLabel {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.cardBodyField {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.emailNotifyBody {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.otherEmailRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.otherEmailInput {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.otherEmailRemove {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-base-tertiary);
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.serviceProviderFeeLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.serviceProviderFeePrimaryCluster {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.serviceProviderFeeAmount {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-secondary);
+}
+
+.serviceProviderFeeSuffix {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+  /* flex 子项块化后行首空格会折叠；sep 为 ` / ` 须保留金额后的空格 */
+  white-space: pre;
+}
+
+.serviceProviderFeeDivider:global(.eds-divider) {
+  align-self: center;
+  flex-shrink: 0;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+  background: var(--stroke-base-quaternary);
+}
+
+.serviceProviderLearnMore:global(.eds-link) {
+  flex-shrink: 0;
+}
+
+.serviceProviderLogo {
+  display: block;
+  width: auto;
+  height: 22px;
+  max-width: 140px;
+  flex-shrink: 0;
+}
+
+.scopeFlotationHost {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.scopeFlotationHost :global(> span) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.scopeFlotationTrigger {
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.fieldLabelGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-05);
+  width: 100%;
+  min-width: 0;
+}
+
+.fieldLabelRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-05);
+  width: 100%;
+  min-width: 0;
+}
+
+.fieldLabel {
+  composes: typography-body-small-strong from global;
+  color: var(--text-base-primary);
+}
+
+.fieldHint {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+  margin: 0;
+}
+
+.fieldHintWarning {
+  composes: typography-footnote from global;
+  color: var(--status-warning);
+  margin: 0;
+}
+
+.riskScoreThresholdHintValue {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
+}
+
+.riskScoreRangeHintValueSuccess {
+  composes: typography-footnote-strong from global;
+  color: var(--status-success);
+}
+
+.riskScoreRangeHintValueDanger {
+  composes: typography-footnote-strong from global;
+  color: var(--status-danger);
+}
+
+.formFootnote {
+  composes: typography-footnote-strong from global;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  color: var(--status-danger);
+}
+
+.formFootnoteIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--status-danger);
+}
+

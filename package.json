@@ -1,0 +1,37 @@
+{
+  "name": "work-udun-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Udun desktop business app — built on @eds/desktop-tokens, @eds/desktop-animations, and @eds/desktop-components",
+  "scripts": {
+    "predev": "node scripts/verify-list-field-crypto.mjs && node scripts/verify-wallet-waas-picker-imports.mjs && node scripts/verify-wallet-receive-network-picker.mjs && node scripts/verify-aml-manual-query-network-picker.mjs && node scripts/verify-eg-data-list-page-shell.mjs && node scripts/verify-miner-fee-profiles.mjs && node scripts/verify-miner-fee-gas-fee-i18n.mjs && node scripts/verify-app-end-feedback.mjs && node scripts/verify-user-created-data.mjs && node scripts/verify-app-eg-filter-defaults.mjs && node scripts/verify-shell-debug-inspect-naming.mjs && node scripts/verify-shell-debug-inspect-catalog.mjs && node scripts/verify-shell-debug-inspect-effect.mjs && node scripts/verify-shell-debug-wallet-send-qa.mjs && node scripts/verify-shell-debug-wallet-receive-qa.mjs && node scripts/verify-anchored-tooltip-layer-scope.mjs && node scripts/verify-batch-aml-danger-anchor.mjs && node scripts/verify-display-email-mask.mjs && pnpm --dir ../eds-desktop build:tokens && pnpm --dir ../eds-desktop build:animations",
+    "dev": "vite",
+    "dev:clean": "rm -rf node_modules/.vite && vite",
+    "prebuild": "node scripts/verify-list-field-crypto.mjs && node scripts/verify-wallet-waas-picker-imports.mjs && node scripts/verify-wallet-receive-network-picker.mjs && node scripts/verify-aml-manual-query-network-picker.mjs && node scripts/verify-eg-data-list-page-shell.mjs && node scripts/verify-miner-fee-profiles.mjs && node scripts/verify-miner-fee-gas-fee-i18n.mjs && node scripts/verify-app-end-feedback.mjs && node scripts/verify-user-created-data.mjs && node scripts/verify-app-eg-filter-defaults.mjs && node scripts/verify-shell-debug-inspect-naming.mjs && node scripts/verify-shell-debug-inspect-catalog.mjs && node scripts/verify-shell-debug-inspect-effect.mjs && node scripts/verify-shell-debug-wallet-send-qa.mjs && node scripts/verify-shell-debug-wallet-receive-qa.mjs && node scripts/verify-anchored-tooltip-layer-scope.mjs && node scripts/verify-batch-aml-danger-anchor.mjs && node scripts/verify-display-email-mask.mjs && pnpm --dir ../eds-desktop build:tokens && pnpm --dir ../eds-desktop build:animations && pnpm --dir ../eds-desktop build:components",
+    "build": "vue-tsc --noEmit && vite build",
+    "build:pages": "pnpm prebuild && vite build",
+    "build:pages:ci": "node scripts/build-pages-artifact.mjs",
+    "preview": "vite preview",
+    "preview:pages": "VITE_BASE_PATH=/work-udun-desktop/ node scripts/build-pages-artifact.mjs && VITE_BASE_PATH=/work-udun-desktop/ vite preview",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@eds/desktop-animations": "link:../eds-desktop/packages/animations",
+    "@eds/desktop-components": "link:../eds-desktop/packages/components",
+    "@eds/desktop-tokens": "link:../eds-desktop/packages/tokens",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.4"
+}

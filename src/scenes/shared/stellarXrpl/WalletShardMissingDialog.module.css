@@ -1,0 +1,9 @@
+.dialogHost:global(.eds-dialog) :global([class*='composeBody']) {
+  padding: 0;
+}
+
+.actionsBar {
+  display: flex;
+  gap: var(--spacing-2);
+  width: 100%;
+}

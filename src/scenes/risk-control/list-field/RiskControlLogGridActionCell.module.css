@@ -1,0 +1,19 @@
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: var(--spacing-05);
+}
+
+.placeholder {
+  color: var(--text-base-primary);
+  font-size: var(--eds-body-medium-size);
+  font-weight: var(--eds-body-medium-weight);
+  line-height: var(--eds-body-medium-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipLabel {
+  white-space: nowrap;
+}

@@ -1,0 +1,42 @@
+.section {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 100%;
+  padding-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+/** EgDataGrid · `.empty` / `.emptyInner` 排版；无表头、无滚动区。 */
+.emptyState {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.emptyInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: calc(var(--spacing-20) + var(--spacing-6));
+  box-sizing: border-box;
+}
+
+.emptyIcon {
+  width: var(--avatar-xl);
+  height: var(--avatar-xl);
+  color: var(--text-base-quaternary);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--text-base-tertiary);
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+}

@@ -1,0 +1,53 @@
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.addressRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressLine {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: center;
+  min-height: var(--scale-5);
+}
+
+.balanceRefreshSpin {
+  color: var(--stroke-base-secondary);
+  animation: walletAddressBalanceRefreshSpin var(--motion-duration-spin-slow)
+    var(--motion-easing-linear) infinite;
+}
+
+@keyframes walletAddressBalanceRefreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balanceRefreshSpin {
+    animation: none;
+  }
+}

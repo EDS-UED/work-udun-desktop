@@ -1,0 +1,164 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { DataGridColumn, DataGridItem } from '@eds/desktop-components';
+import { useAppI18n } from '@/composables/useAppI18n';
+import AppSceneDataGrid from '@/scenes/shared/data-grid/AppSceneDataGrid.vue';
+import {
+  buildDataGridIndexColumn,
+  DATA_GRID_INDEX_COLUMN_WIDTH,
+} from '@/scenes/shared/data-grid/dataGridColumnWidths';
+import batchStyles from '@/scenes/tasks/signing/batch/batchSigning.shared.module.css';
+import emptyListStyles from './RiskControlAmlRecordDetailDataListEmpty.module.css';
+import type { AmlRiskTraceTableRow } from './riskControlAmlRiskTraceTableRows';
+import RiskControlAmlRiskTraceGridEntityCell from './RiskControlAmlRiskTraceGridEntityCell.vue';
+import styles from './RiskControlAmlRecordDetailRiskTraceDataList.module.css';
+import type { TasksDataListSortOrder } from '@/scenes/tasks/tasksDataListSort';
+
+const props = defineProps<{
+  rows: readonly AmlRiskTraceTableRow[];
+}>();
+
+const RISK_TRACE_GRID_ENTITY_BASE_WIDTH = 240;
+const RISK_TRACE_GRID_EXPOSURE_TYPE_BASE_WIDTH = 88;
+const RISK_TRACE_GRID_FUNDS_COLUMN_WIDTH = 200;
+const RISK_TRACE_GRID_CONTRIBUTION_COLUMN_WIDTH = 140;
+/** 序号 + 资金 + 贡献比（ slack 只分给实体｜标签 / 敞口类型）。 */
+const RISK_TRACE_GRID_SLACK_FIXED_WIDTH_SUM = DATA_GRID_INDEX_COLUMN_WIDTH
+  + RISK_TRACE_GRID_FUNDS_COLUMN_WIDTH
+  + RISK_TRACE_GRID_CONTRIBUTION_COLUMN_WIDTH;
+
+const entityColumnWidth = ref(RISK_TRACE_GRID_ENTITY_BASE_WIDTH);
+const exposureColumnWidth = ref(RISK_TRACE_GRID_EXPOSURE_TYPE_BASE_WIDTH);
+const hostRef = ref<HTMLElement | null>(null);
+let slackResizeObserver: ResizeObserver | null = null;
+
+function resolveGridScrollHost(): HTMLElement | null {
+  return hostRef.value?.querySelector('.eds-data-grid > div') as HTMLElement | null;
+}
+
+/** 滚动区剩余宽：90% → 实体｜标签，余量 → 敞口类型。 */
+function syncRiskTraceGridSlackWidths() {
+  const scrollHost = resolveGridScrollHost();
+  if (!scrollHost) return;
+  const clientWidth = scrollHost.clientWidth;
+  if (clientWidth <= 0) return;
+  const baseTotal = RISK_TRACE_GRID_SLACK_FIXED_WIDTH_SUM
+    + RISK_TRACE_GRID_ENTITY_BASE_WIDTH
+    + RISK_TRACE_GRID_EXPOSURE_TYPE_BASE_WIDTH;
+  const slack = Math.max(0, Math.round(clientWidth - baseTotal));
+  const entityBonus = Math.round(slack * 0.9);
+  const exposureBonus = slack - entityBonus;
+  entityColumnWidth.value = RISK_TRACE_GRID_ENTITY_BASE_WIDTH + entityBonus;
+  exposureColumnWidth.value = RISK_TRACE_GRID_EXPOSURE_TYPE_BASE_WIDTH + exposureBonus;
+}
+
+onMounted(() => {
+  void nextTick(() => {
+    syncRiskTraceGridSlackWidths();
+    const scrollHost = resolveGridScrollHost();
+    if (scrollHost) {
+      slackResizeObserver = new ResizeObserver(() => syncRiskTraceGridSlackWidths());
+      slackResizeObserver.observe(scrollHost);
+    }
+  });
+});
+
+onBeforeUnmount(() => {
+  slackResizeObserver?.disconnect();
+  slackResizeObserver = null;
+});
+
+watch(
+  () => props.rows.length,
+  () => {
+    requestAnimationFrame(syncRiskTraceGridSlackWidths);
+  },
+);
+
+const { ui } = useAppI18n();
+const contributionSortOrder = ref<TasksDataListSortOrder | ''>('');
+
+function parseContributionSortValue(contribution: string): number {
+  const trimmed = contribution.replace(/%/g, '').replace(/,/g, '').trim();
+  if (!trimmed || trimmed === '--') return Number.NEGATIVE_INFINITY;
+  const parsed = Number.parseFloat(trimmed);
+  return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
+}
+
+const sortedRows = computed(() => {
+  const rows = [...props.rows];
+  if (!contributionSortOrder.value) return rows;
+  const direction = contributionSortOrder.value === 'asc' ? 1 : -1;
+  return rows.sort(
+    (left, right) =>
+      (parseContributionSortValue(left.contribution) -
+        parseContributionSortValue(right.contribution)) *
+      direction,
+  );
+});
+
+const columns = computed((): DataGridColumn[] => [
+  buildDataGridIndexColumn(),
+  {
+    key: 'entity',
+    label: ui('Entity'),
+    secondaryLabel: ui('Label'),
+    type: 'custom',
+    width: entityColumnWidth.value,
+    custom: { secondary: true },
+  },
+  {
+    key: 'exposureTypeLabel',
+    label: ui('Exposure type'),
+    width: exposureColumnWidth.value,
+    align: 'left',
+  },
+  {
+    key: 'amountUsd',
+    label: ui('Funds (USD)'),
+    width: RISK_TRACE_GRID_FUNDS_COLUMN_WIDTH,
+    align: 'left',
+  },
+  {
+    key: 'contribution',
+    label: ui('Contribution ratio'),
+    width: RISK_TRACE_GRID_CONTRIBUTION_COLUMN_WIDTH,
+    align: 'left',
+    sortable: true,
+  },
+]);
+
+const gridRows = computed((): DataGridItem[] =>
+  sortedRows.value.map((row) => ({
+    id: row.id,
+    entity: { text: row.entityLabel },
+    exposureTypeLabel: row.exposureTypeLabel,
+    amountUsd: row.amountUsd,
+    contribution: row.contribution,
+    _traceRow: row,
+  })),
+);
+
+function traceRowFromGridItem(item: DataGridItem): AmlRiskTraceTableRow {
+  return item._traceRow as AmlRiskTraceTableRow;
+}
+</script>
+
+<template>
+  <div
+    ref="hostRef"
+    :class="[
+      batchStyles.batchDetailDataList,
+      batchStyles.batchDetailDataListFill,
+      emptyListStyles.listWrap,
+      styles.host,
+      gridRows.length === 0 && emptyListStyles.listWrapEmpty,
+    ]"
+  >
+    <AppSceneDataGrid :columns="columns" :rows="gridRows">
+      <template #cell-entity="{ row }">
+        <RiskControlAmlRiskTraceGridEntityCell :row="traceRowFromGridItem(row)" />
+      </template>
+    </AppSceneDataGrid>
+  </div>
+</template>

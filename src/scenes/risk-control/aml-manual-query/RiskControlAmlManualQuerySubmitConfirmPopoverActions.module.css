@@ -1,0 +1,22 @@
+.panelRoot {
+  display: flex;
+  flex-direction: column;
+}
+
+.message {
+  margin: 0;
+  color: var(--text-base-primary);
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+}
+
+.emphasis {
+  composes: typography-body-small-strong from global;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-4);
+}

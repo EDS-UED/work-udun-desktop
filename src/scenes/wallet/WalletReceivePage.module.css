@@ -1,0 +1,300 @@
+.pageNest {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pageNest :deep(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pageNest :deep(.eds-tool-bar) {
+  flex-shrink: 0;
+}
+
+.toolbarSkidHost {
+  position: relative;
+  width: 100%;
+}
+
+.scrollBody {
+  composes: layoutChromeScroll from '../project/layoutChromePage.shared.module.css';
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-6) var(--spacing-5);
+}
+
+.stepRow {
+  composes: stepRow from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.marker {
+  composes: marker from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerCompleted {
+  composes: markerCompleted from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerProcessing {
+  composes: markerProcessing from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerDefault {
+  composes: markerDefault from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerCompletedGlyph {
+  composes: markerCompletedGlyph from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerMotionProcessing {
+  composes: markerMotionProcessing from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerWaitingGlyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--text-base-quaternary);
+}
+
+.markerWaitingGlyph :global(.svgHost),
+.markerWaitingGlyph :global(.svgHost svg) {
+  display: block;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.markerCompletedGlyph :global(.eds-icon),
+.markerWaitingGlyph :global(.eds-icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stepBody {
+  composes: stepBody from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.currencyNetworkFields {
+  composes: currencyNetworkFields from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.stepHeader {
+  composes: stepHeader from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.stepTitle {
+  composes: stepTitle from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.stepTitlePending {
+  composes: stepTitlePending from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.selectHost {
+  width: 567px;
+  /* 与左侧 step 缩进并存时，总宽不超过正文（保留左右 spacing-6 页边距）。 */
+  max-width: calc(100% - var(--spacing-6));
+  min-width: 0;
+  margin-left: var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.currencyPicker {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.currencyPicker :global(.eds-flotation) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.currencyPicker :global([class*='triggerRoot']) {
+  width: 100%;
+}
+
+/** EgNetworkTooltip 触发器固定 sm；与网络步 EgFlotationTrigger md 对齐。 */
+.currencyPicker :global(.eds-flotation-trigger[class*='triggerSizeSm']) {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+/** 接收步无可清空会话；隐藏 Filter 币种触发器清除（EDS 未暴露 prop）。 */
+.currencyPicker :global([class*='triggerClearButton']) {
+  display: none;
+}
+
+.networkTriggerSymbol {
+  composes: networkTriggerSymbol from '../risk-control/aml-manual-query/RiskControlAmlManualQueryFormPage.module.css';
+}
+
+.contractRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  margin-left: var(--spacing-6);
+  max-width: calc(100% - var(--spacing-6));
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.contractLead {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
+}
+
+.contractMasked {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
+}
+
+.contractView {
+  flex-shrink: 0;
+}
+
+.addressCard {
+  composes: addressCard from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  border-radius: var(--radius-md);
+  overflow: clip;
+}
+
+.addressRow {
+  composes: addressRow from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  gap: var(--spacing-5);
+}
+
+.addressMain {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: calc(var(--scale-40) + var(--spacing-2));
+  padding: var(--spacing-3) 0;
+  gap: 0;
+}
+
+.addressActionRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-2);
+  min-width: 0;
+}
+
+.copyButton {
+  composes: copyButton from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+}
+
+.establishTrustlineButton {
+  composes: copyButton from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+}
+
+.addressFieldLabel {
+  composes: typography-body-small from global;
+  margin: 0;
+  color: var(--text-base-secondary);
+}
+
+.addressValueRow {
+  composes: typography-body-medium from global;
+  align-self: stretch;
+  margin: var(--spacing-1) 0 0;
+  min-width: 0;
+  color: var(--text-base-primary);
+  word-break: break-all;
+}
+
+.depositNotesHost {
+  align-self: stretch;
+  width: 100%;
+  margin-top: auto;
+}
+
+.addressInactiveTag {
+  display: inline-flex;
+  vertical-align: baseline;
+  translate: 0 calc(-1 * var(--spacing-05));
+  margin-left: var(--spacing-1);
+}
+
+/* 与地址列表 `WalletListFieldAddressLine` 缺信任线 Tag 一致（system · gray · sm）。 */
+.addressTrustlineTag {
+  composes: addressInlineTag from './list-field/WalletListFieldAddressMeta.module.css';
+  display: inline-flex;
+  vertical-align: baseline;
+  margin-left: var(--spacing-1);
+}
+
+.depositNotes {
+  width: 100%;
+}
+
+.qrHost {
+  composes: qrHost from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  width: calc(var(--scale-40) + var(--spacing-2));
+  height: calc(var(--scale-40) + var(--spacing-2));
+  border-radius: var(--radius-md);
+}
+
+.qrCanvas {
+  composes: qrCanvas from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  width: calc(var(--scale-20) + var(--scale-18));
+  height: calc(var(--scale-20) + var(--scale-18));
+}
+
+.qrGraphic {
+  composes: qrGraphic from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+}
+
+.qrCenterMark {
+  composes: qrCenterMark from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  width: var(--scale-12);
+  height: var(--scale-12);
+}
+
+.qrCenterSymbol {
+  composes: qrCenterSymbol from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  width: var(--avatar-2xl);
+  height: var(--avatar-2xl);
+}

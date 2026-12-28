@@ -1,0 +1,711 @@
+.bulkModePlaceholder {
+  composes: typography-body-medium from global;
+  margin: var(--spacing-6) 0 0 var(--spacing-6);
+  color: var(--text-base-tertiary);
+}
+
+.pageNest {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pageNest :global(.eds-layout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pageNest :global(.eds-tool-bar) {
+  flex-shrink: 0;
+}
+
+.pageFooter {
+  composes: pageFooter from '../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.toolbarSkidHost {
+  position: relative;
+  width: 100%;
+}
+
+.paginerSkidHost {
+  position: relative;
+  width: 100%;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.scrollBody {
+  composes: layoutChromeScroll from '../project/layoutChromePage.shared.module.css';
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-6) var(--spacing-5);
+}
+
+.stepRow {
+  composes: stepRow from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.marker {
+  composes: marker from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerCompleted {
+  composes: markerCompleted from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerProcessing {
+  composes: markerProcessing from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerDefault {
+  composes: markerDefault from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerCompletedGlyph {
+  composes: markerCompletedGlyph from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerMotionProcessing {
+  composes: markerMotionProcessing from '../tasks/shared/DetailApprovalProgressTimeline.module.css';
+}
+
+.markerWaitingGlyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--text-base-quaternary);
+}
+
+.markerWaitingGlyph :global(.svgHost),
+.markerWaitingGlyph :global(.svgHost svg) {
+  display: block;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.markerCompletedGlyph :global(.eds-icon),
+.markerWaitingGlyph :global(.eds-icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stepBody {
+  composes: stepBody from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.currencyNetworkFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.stepHeader {
+  composes: stepHeader from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.stepTitle {
+  composes: stepTitle from './walletTransferFlowTimeline.shared.module.css';
+}
+
+.stepTitlePending {
+  composes: stepTitlePending from './walletTransferFlowTimeline.shared.module.css';
+}
+
+/*
+ * 标题紧贴 marker（与币种/网络一致）；行宽使右侧链接触点/余额与 selectHost 右缘对齐。
+ * selectHost 右缘 = spacing-6 + 567；本行起点 = icon-md + spacing-2。
+ */
+.stepHeaderTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: calc(var(--spacing-6) + 567px - var(--icon-md) - var(--spacing-2));
+  max-width: calc(100% - var(--icon-md) - var(--spacing-2));
+  min-width: 0;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+}
+
+.stepHeaderTitleRow .stepTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stepHeaderAside {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.availableAside {
+  composes: typography-body-small from global;
+  font-weight: var(--eds-body-small-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.bulkTransferLink:global(.eds-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-0);
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+}
+
+.bulkTransferLink :global(.eds-icon) {
+  flex-shrink: 0;
+}
+
+.selectHost {
+  width: 567px;
+  max-width: calc(100% - var(--spacing-6));
+  min-width: 0;
+  margin-left: var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.scopeFlotationHost {
+  composes: scopeFlotationHost from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.scopeFlotationTrigger {
+  composes: scopeFlotationTrigger from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.currencyPicker {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.currencyPicker :global(.eds-flotation) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.currencyPicker :global([class*='triggerRoot']) {
+  width: 100%;
+}
+
+.currencyPicker :global(.eds-flotation-trigger[class*='triggerSizeSm']) {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.currencyPicker :global([class*='triggerClearButton']) {
+  display: none;
+}
+
+.networkTriggerSymbol {
+  composes: networkTriggerSymbol from '../risk-control/aml-manual-query/RiskControlAmlManualQueryFormPage.module.css';
+}
+
+.contractRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  margin-left: var(--spacing-6);
+  max-width: calc(100% - var(--spacing-6));
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.contractLead {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
+}
+
+.contractMasked {
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
+}
+
+.contractView {
+  flex-shrink: 0;
+}
+
+.endpointStack {
+  /* 角色列 = 圆点 spacing-2 + 间距 spacing-2 + 文案 scale-17（68px） */
+  --wallet-send-role-col: calc(var(--spacing-2) + var(--spacing-2) + var(--scale-17));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+/* 端点行与信任线提示为一组；组内 6px，组间沿用 endpointStack gap。 */
+.endpointRowGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.endpointRowGroup .senderFlotation,
+.endpointRowGroup .recipientRowFlotation {
+  width: 100%;
+  min-width: 0;
+}
+
+.amountFiatHintBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+/* 发送方 / 接收方共用三列网格：角色列（文案区 scale-17）· 正文 · 尾列。 */
+.endpointAddressRowGrid {
+  display: grid;
+  grid-template-columns: var(--wallet-send-role-col) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.endpointCard {
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--material-card-moderate);
+  box-sizing: border-box;
+  overflow: clip;
+}
+
+.endpointRow {
+  composes: endpointAddressRowGrid;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.endpointRowInteractive {
+  composes: motion-ease is-paint from global;
+  cursor: default;
+}
+
+/* 角色列宽由 endpointAddressRowGrid 的 track 锁定；文案区固定 scale-17（68px）。 */
+.roleCol {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: var(--spacing-2) var(--scale-17);
+  align-items: center;
+  column-gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.roleDot {
+  grid-column: 1;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: var(--radius-full);
+  justify-self: center;
+}
+
+.roleDotSender {
+  background: var(--status-success);
+}
+
+.roleDotReceiver {
+  background: var(--status-danger);
+}
+
+.roleLabel {
+  grid-column: 2;
+  width: var(--scale-17);
+  min-width: var(--scale-17);
+  max-width: var(--scale-17);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--eds-body-medium-size);
+  font-weight: var(--eds-body-medium-weight);
+  line-height: var(--eds-body-medium-line-height);
+  color: var(--text-base-primary);
+  white-space: nowrap;
+}
+
+.endpointPlaceholder {
+  font-size: var(--eds-body-medium-size);
+  font-weight: var(--eds-body-medium-weight);
+  line-height: var(--eds-body-medium-line-height);
+  color: var(--text-base-quaternary);
+}
+
+.endpointMain {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.senderRowTrigger .endpointMain {
+  grid-column: 2;
+}
+
+.endpointAddressCluster {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.endpointAliasTag {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.endpointAliasTag :global(.eds-tag) {
+  max-width: none;
+}
+
+.endpointInlineTag {
+  composes: addressInlineTag from './list-field/WalletListFieldAddressMeta.module.css';
+}
+
+.senderFlotation {
+  composes: scopeFlotationHost from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.senderFlotation :global([class*='triggerClick']) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.senderRowTrigger {
+  composes: motion-ease is-paint from global;
+  composes: endpointAddressRowGrid;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--material-card-moderate);
+  cursor: default;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.senderChevron {
+  grid-column: 3;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  justify-self: end;
+  color: var(--stroke-base-secondary);
+}
+
+.senderChevron :global(.eds-i-f) {
+  fill: currentColor;
+}
+
+.recipientInput {
+  composes: typography-body-medium from global;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-base-primary);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.recipientInput::placeholder {
+  color: var(--text-base-quaternary);
+}
+
+.recipientRowFlotation {
+  composes: scopeFlotationHost from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.recipientRowFlotation :global([class*='triggerClick']) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.recipientPickerTrigger {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  cursor: text;
+}
+
+.recipientPickerTrigger .roleCol {
+  grid-column: 1;
+}
+
+.recipientInputHost {
+  composes: endpointMain;
+  grid-column: 2;
+  align-self: stretch;
+  min-height: var(--icon-md);
+  cursor: text;
+}
+
+.recipientActions {
+  grid-column: 3;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-1);
+  justify-self: end;
+  cursor: default;
+}
+
+.amountCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--material-card-subtle);
+  box-sizing: border-box;
+  overflow: clip;
+}
+
+.amountHero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  padding: var(--spacing-5) var(--spacing-7);
+  box-sizing: border-box;
+}
+
+/* 设计稿金额为 Display 字级：经 EgAmountInput 的 headline 变量单轴映射 */
+.amountAmountInput {
+  --eds-headline-size: var(--eds-display-size);
+  --eds-headline-weight: var(--eds-display-weight);
+  --eds-headline-line-height: var(--eds-display-line-height);
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.amountAmountInput :global(> *) {
+  width: 100%;
+}
+
+.amountAmountInput :global(.eds-input-control),
+.amountAmountInput :global([class*='ghostUnit']) {
+  font-size: var(--eds-headline-size);
+  font-weight: var(--eds-headline-weight);
+  line-height: var(--eds-headline-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.amountMaxButton {
+  composes: typography-footnote-strong from global;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--scale-12);
+  height: var(--scale-12);
+  min-width: var(--scale-12);
+  min-height: var(--scale-12);
+  margin: 0;
+  padding: 0;
+  border: var(--stroke-xs) solid var(--stroke-outline-shallow);
+  border-radius: var(--radius-full);
+  background: var(--material-hide);
+  color: var(--text-base-primary);
+  cursor: pointer;
+}
+
+.amountMaxButton:hover {
+  border-color: var(--material-hide);
+  background-color: var(--event-hover);
+}
+
+.amountMaxButton:active {
+  transition: none;
+  color: var(--event-active-base);
+}
+
+/* 卡片本身即输入容器：字段去底、去描边、去内边距，金额与卡片内容左缘对齐 */
+.amountCard .amountHero .amountAmountInput :global(.eds-input-field),
+.amountCard .amountHero .amountAmountInput:focus-within :global(.eds-input-field) {
+  height: auto;
+  max-height: none;
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.amountHero .amountAmountInput :global(.eds-input-unit) {
+  color: var(--text-base-quaternary);
+}
+
+.fiatRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.fiatToggle {
+  composes: motion-ease is-paint from global;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fiatIcon {
+  composes: motion-ease is-paint from global;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-1-5);
+  border: var(--stroke-xs) solid var(--material-hide);
+  border-radius: var(--radius-full);
+  background: var(--material-same-white-primary);
+  color: var(--status-success);
+  box-sizing: border-box;
+}
+
+.fiatToggle:hover .fiatIcon {
+  border-color: var(--stroke-outline-shallow);
+}
+
+.fiatToggle:active .fiatIcon {
+  transition: none;
+}
+
+.fiatIconGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fiatValue {
+  composes: typography-body-medium from global;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-base-primary);
+}
+
+.amountMetaBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  margin: var(--spacing-0) var(--spacing-2) var(--spacing-2);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background: var(--box-page);
+  box-sizing: border-box;
+}
+
+.amountMetaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.amountMetaLabel {
+  composes: typography-body-small from global;
+  flex-shrink: 0;
+  color: var(--text-base-primary);
+}
+
+.amountMetaInput {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.amountCard .amountMetaRow .amountMetaInput :global(.eds-input-field),
+.amountCard .amountMetaRow .amountMetaInput:focus-within :global(.eds-input-field) {
+  height: auto;
+  max-height: none;
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.amountMetaRow .amountMetaInput :global(.eds-input-control) {
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+}
+
+.amountMetaRow .amountMetaInput :global(input::placeholder) {
+  color: var(--text-base-tertiary);
+}

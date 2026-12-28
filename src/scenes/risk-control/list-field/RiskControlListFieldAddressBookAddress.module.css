@@ -1,0 +1,29 @@
+.host {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.inlineTag {
+  flex: 0 0 auto;
+}
+
+/* 与 WalletListFieldAddressMeta.addressOverflow 一致：地址后仍有 Tag 时禁止 grow，避免大段空隙。 */
+.addressText {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.host :global(.eds-text-overflow-tooltip-host),
+.host :global(.eds-text-overflow-tooltip-host .wrap),
+.host :global(.eds-text-overflow-tooltip-host .targetShell) {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}

@@ -1,0 +1,87 @@
+.composeBodyInset {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: 100%;
+  padding: var(--spacing-4) var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.deviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--material-card-moderate);
+  box-sizing: border-box;
+}
+
+.deviceHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.deviceIcon {
+  flex-shrink: 0;
+  color: var(--text-base-secondary);
+}
+
+.deviceCopy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+}
+
+.deviceTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.deviceName {
+  composes: typography-body-medium from global;
+  color: var(--text-base-primary);
+}
+
+.deviceMeta {
+  composes: typography-footnote from global;
+  color: var(--text-base-secondary);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.stepIcon {
+  flex-shrink: 0;
+  color: var(--status-success);
+}
+
+.stepText {
+  composes: typography-body-small from global;
+  color: var(--text-base-primary);
+}

@@ -1,0 +1,25 @@
+.remarkTrigger {
+  display: inline-flex;
+}
+
+/** Popover 展开：Detail 工具栏 subtle outline 备注钮，对齐 Flotation triggerStyleOutline.triggerExpanded。 */
+.remarkTriggerSubtleOutlinePressed :global(.eds-button:not(:disabled)) {
+  background-color: var(--event-focus);
+  border-color: transparent;
+  outline: none;
+  color: var(--text-base-secondary);
+}
+
+/** Popover 展开：danger text 点按文字色（背景由 EgButton :active → event-focus）。 */
+.remarkTriggerRejectPressed :global(.eds-button:not(:disabled)) {
+  color: var(--event-active-danger);
+}
+
+.remarkTriggerPassPressed :global(.eds-button:not(:disabled)) {
+  color: var(--text-face-secondary);
+}
+
+/** Popover 展开时保持 danger solid 点按态。 */
+.remarkTriggerWithdrawPressed :global(.eds-button:not(:disabled)) {
+  color: var(--text-same-white-secondary);
+}

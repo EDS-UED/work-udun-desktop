@@ -1,0 +1,10 @@
+.root {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.root :global(.eds-flotation) {
+  display: flex;
+  min-width: 0;
+}

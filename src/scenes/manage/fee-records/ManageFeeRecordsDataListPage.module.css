@@ -1,0 +1,7 @@
+.dataListNest {
+  composes: dataListNest from '../../shared/egDataListPageShell.module.css';
+}
+
+.listRegion {
+  composes: listRegion from '../../shared/egDataListPageShell.module.css';
+}

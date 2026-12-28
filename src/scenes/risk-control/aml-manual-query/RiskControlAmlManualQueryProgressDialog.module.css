@@ -1,0 +1,35 @@
+/* Symbol Dialog 默认 280px；本页设计 220px（覆盖 Popup 内联宽与 Dialog symbolLayout）。 */
+.progressPopup :global(.effect-popup-box) {
+  width: 220px !important;
+  min-width: 220px !important;
+}
+
+.dialogHost {
+  width: 220px !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dialogHost :global(.eds-dialog-symbol) {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dialogHost > :global(div:first-child) {
+  gap: var(--spacing-5);
+}
+
+.dialogHost :global(.eds-dialog-info-copy) {
+  padding-bottom: var(--spacing-9);
+}
+
+.dialogHost :global(.eds-dialog-info-actions) {
+  display: none;
+}
+
+.mnemonicVerify {
+  --mnemonic-verify-size: 40px;
+  --mnemonic-verify-color: var(--material-brand-primary);
+}

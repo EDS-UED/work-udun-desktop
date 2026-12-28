@@ -1,0 +1,142 @@
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.addressRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressTag {
+  flex: 0 0 auto;
+}
+
+.addressLine,
+.addressLineHost {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressCellLine {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressInlineTag {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.addressInlineTag :global(.eds-tag) {
+  max-width: none;
+}
+
+/* 地址后仍有标签 / 复制：禁止 flex-grow，避免地址与后置标签之间被撑出空隙。 */
+.addressOverflow {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressCellLine :global(.eds-text-overflow-tooltip-host),
+.addressCellLine :global(.eds-flotation) {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressCellLine :global(.eds-text-overflow-tooltip-host .wrap),
+.addressCellLine :global(.eds-text-overflow-tooltip-host .targetShell) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.addressRowCopyButton {
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.addressRowCopyButtonCopied :global(.eds-icon-button .symbol) {
+  color: var(--status-success);
+}
+
+.addressRowCopyButtonCopied :global(.eds-icon .eds-i-f),
+.addressRowCopyButtonCopied :global(.eds-icon path) {
+  fill: var(--status-success);
+}
+
+.addressRowCopyButtonCopied :global(.eds-icon .eds-i-s) {
+  stroke: var(--status-success);
+}
+
+:global(.eds-data-list tbody tr:hover) .addressRowCopyButton,
+:global(.eds-data-list tbody tr:focus-within) .addressRowCopyButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.balanceMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.balanceMetaRow > :global(.eds-divider) {
+  align-self: center;
+  flex-shrink: 0;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+}
+
+.assetStatusSegment {
+  composes: typography-footnote from global;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text-base-secondary);
+}
+
+.balanceRefreshSpin {
+  color: var(--stroke-base-secondary);
+  animation: walletAddressBalanceRefreshSpin var(--motion-duration-spin-slow)
+    var(--motion-easing-linear) infinite;
+}
+
+@keyframes walletAddressBalanceRefreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balanceRefreshSpin {
+    animation: none;
+  }
+}
