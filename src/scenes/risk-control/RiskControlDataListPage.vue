@@ -63,10 +63,6 @@ const amlManualQueryContentRevision = computed(
   () => amlManualQueryFormRef.value?.contentRevision ?? '',
 );
 
-const amlManualQuerySubmitConfirmPreviewPulse = computed(
-  () => amlManualQueryFlow.submitConfirmPreviewPulse.value,
-);
-
 const blacklistCreateFlow = useRiskControlBlacklistCreateFlow();
 const blacklistCreateFormRef = ref<InstanceType<typeof RiskControlBlacklistCreateFormPage> | null>(
   null,
@@ -239,7 +235,6 @@ function buildRows(menuItem: string, count: number) {
         :confirm-label="ui('Confirm')"
         :can-submit="amlManualQueryCanSubmit"
         :content-revision="amlManualQueryContentRevision"
-        :submit-confirm-preview-pulse="amlManualQuerySubmitConfirmPreviewPulse"
         @back="amlManualQueryFlow.closeForm()"
         @cancel="amlManualQueryFlow.closeForm()"
         @confirm="onAmlManualQueryRequestSubmit"

@@ -7,54 +7,79 @@ import { RISK_CONTROL_LOG_ACTION_PLACEHOLDER } from '@/scenes/risk-control/riskC
 import { isWebhookPushRecordRepushEligible } from './webhookPushRecordRepush';
 import styles from './WebhookPushRecordGridActionCell.module.css';
 
+const TOOLTIP_PROPS = {
+  trigger: 'hover' as const,
+  placement: 'bottom' as const,
+  align: 'center' as const,
+  panelKind: 'flotation' as const,
+  widthMode: 'adaptive' as const,
+  heightMode: 'adaptive' as const,
+  scrollable: false,
+  closeOnScroll: true,
+  boundarySelector: '.eds-data-grid',
+  openDelay: 120,
+  closeDelay: 80,
+  tokenScopeClass: 'desktopTokens',
+};
+
 const props = defineProps<{
   row: PaymentEngineRecordRow;
 }>();
 
-const showRepush = computed(() => isWebhookPushRecordRepushEligible(props.row));
-
 const emit = defineEmits<{
+  ignore: [];
   repush: [];
 }>();
 
 const { ui } = useAppI18n();
 
+const isFailedPush = computed(() => props.row.webhookPushStatusKey === 'failed');
+const repushEnabled = computed(() => isWebhookPushRecordRepushEligible(props.row));
+
+function onIgnoreClick() {
+  if (!isFailedPush.value) return;
+  emit('ignore');
+}
+
 function onRepushClick() {
-  if (!showRepush.value) return;
+  if (!repushEnabled.value) return;
   emit('repush');
 }
 </script>
 
 <template>
   <div :class="styles.actionCell" @click.stop>
-    <EgTooltip
-      v-if="showRepush"
-      trigger="hover"
-      placement="bottom"
-      align="center"
-      panel-kind="flotation"
-      width-mode="adaptive"
-      height-mode="adaptive"
-      :scrollable="false"
-      close-on-scroll
-      boundary-selector=".eds-data-grid"
-      :open-delay="120"
-      :close-delay="80"
-      token-scope-class="desktopTokens"
-    >
-      <EgIconButton
-        shape="round"
-        size="sm"
-        tone="brand"
-        :label="ui('Repush')"
-        @click="onRepushClick"
-      >
-        <EgIcon name="eds-text-push" fit />
-      </EgIconButton>
-      <template #content>
-        <span :class="styles.tooltipLabel">{{ ui('Repush') }}</span>
-      </template>
-    </EgTooltip>
+    <template v-if="isFailedPush">
+      <EgTooltip v-bind="TOOLTIP_PROPS">
+        <EgIconButton
+          shape="round"
+          size="sm"
+          tone="brand"
+          :label="ui('Ignore')"
+          @click="onIgnoreClick"
+        >
+          <EgIcon name="eds-prohibited" fit />
+        </EgIconButton>
+        <template #content>
+          <span :class="styles.tooltipLabel">{{ ui('Ignore') }}</span>
+        </template>
+      </EgTooltip>
+      <EgTooltip v-bind="TOOLTIP_PROPS" :disabled="!repushEnabled">
+        <EgIconButton
+          shape="round"
+          size="sm"
+          tone="brand"
+          :label="ui('Repush')"
+          :disabled="!repushEnabled"
+          @click="onRepushClick"
+        >
+          <EgIcon name="eds-arrow-send-all-email" fit />
+        </EgIconButton>
+        <template #content>
+          <span :class="styles.tooltipLabel">{{ ui('Repush') }}</span>
+        </template>
+      </EgTooltip>
+    </template>
     <span v-else :class="styles.placeholder">{{ RISK_CONTROL_LOG_ACTION_PLACEHOLDER }}</span>
   </div>
 </template>

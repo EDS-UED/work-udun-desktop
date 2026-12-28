@@ -121,7 +121,7 @@ import RiskControlListFieldAmlEntityAndTags from '@/scenes/risk-control/list-fie
 import RiskControlListFieldAmlRiskScore from '@/scenes/risk-control/list-field/RiskControlListFieldAmlRiskScore.vue';
 import RiskControlListFieldAutoRuleActions from '@/scenes/risk-control/list-field/RiskControlListFieldAutoRuleActions.vue';
 import RiskControlListFieldAutoRuleNameId from '@/scenes/risk-control/list-field/RiskControlListFieldAutoRuleNameId.vue';
-import RiskControlListFieldAutoRuleScope from '@/scenes/risk-control/list-field/RiskControlListFieldAutoRuleScope.vue';
+import RiskControlListFieldAutoRuleProviderScope from '@/scenes/risk-control/list-field/RiskControlListFieldAutoRuleProviderScope.vue';
 import RiskControlListFieldAutoRuleStatus from '@/scenes/risk-control/list-field/RiskControlListFieldAutoRuleStatus.vue';
 import {
   isRiskControlAmlMenuItem,
@@ -338,6 +338,7 @@ function columnProp(column: PaymentEngineRecordColumnConfig): string {
   }
   if (column.key === 'autoRuleWaasProject') return 'autoRuleWaasProject';
   if (column.key === 'autoRuleServiceProvider') return 'autoRuleServiceProvider';
+  if (column.key === 'autoRuleProviderScope') return 'autoRuleServiceProvider';
   if (column.key === 'logType') return 'logTypeKey';
   if (column.key === 'logEvent') return 'logStrategyName';
   if (column.key === 'amlAddressRequester') return 'amlTargetValue';
@@ -919,21 +920,12 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
               </template>
 
               <template
-                v-else-if="column.key === 'autoRuleWaasProject' && isRiskControlAutoRulesMenuItem(menuItem)"
-              >
-                <RiskControlListFieldAutoRuleScope :row="recordRow(data)" />
-              </template>
-
-              <template
                 v-else-if="
-                  column.key === 'autoRuleServiceProvider'
+                  column.key === 'autoRuleProviderScope'
                     && isRiskControlAutoRulesMenuItem(menuItem)
                 "
               >
-                <EgListFieldOverflowText
-                  :text="recordRow(data).autoRuleServiceProvider ?? 'Elliptic'"
-                  variant="primary"
-                />
+                <RiskControlListFieldAutoRuleProviderScope :row="recordRow(data)" />
               </template>
 
               <template v-else-if="column.key === 'amlAddressRequester' && isRiskControlAmlMenuItem(menuItem)">
@@ -1433,7 +1425,11 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
 
               <template v-else-if="column.key === 'ruleCreatorTime'">
                 <RiskControlListFieldPolicyCreatorTime
-                  v-if="menuItem === 'Policy Settings' || menuItem === 'Automation'"
+                  v-if="
+                    menuItem === 'Policy Settings'
+                    || menuItem === 'Automation'
+                    || isRiskControlAutoRulesMenuItem(menuItem)
+                  "
                   :row="recordRow(data)"
                 />
                 <WaasListFieldRuleCreatorTime

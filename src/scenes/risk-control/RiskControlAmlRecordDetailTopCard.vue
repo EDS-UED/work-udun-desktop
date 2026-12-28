@@ -60,56 +60,13 @@ const showChainalysisProvider = computed(
   () => amlServiceProviderKind.value === 'chainalysis',
 );
 
-const riskRatingCriteriaRuleName = computed(() => props.detail.ruleName.trim());
-
-type RiskClassificationSegments = {
-  rulePrefix: string;
-  beforeThreshold: string;
-  threshold: string;
-  afterThreshold: string;
-};
-
-const riskClassificationTemplateKey = computed(() =>
-  showChainalysisProvider.value
-    ? 'AML query risk classification sentence chainalysis'
-    : 'AML query risk classification sentence',
-);
-
-const riskClassificationSegments = computed((): RiskClassificationSegments | null => {
-  const template = ui(riskClassificationTemplateKey.value).trim();
-  const placeholder = template.includes('{level}') ? '{level}' : '{threshold}';
-  if (!template || !template.includes(placeholder)) return null;
-
-  const [beforeRaw, afterThreshold = ''] = template.split(placeholder);
-  const threshold = showChainalysisProvider.value
-    ? props.detail.riskScoreNumerator.trim()
-    : String(props.detail.riskThreshold);
-  const ruleName = riskRatingCriteriaRuleName.value;
-
-  let rulePrefix = '';
-  let beforeThreshold = beforeRaw;
-  if (beforeRaw.includes('{ruleName}')) {
-    const ruleIndex = beforeRaw.indexOf('{ruleName}');
-    rulePrefix = ruleName;
-    beforeThreshold = beforeRaw.slice(ruleIndex + '{ruleName}'.length);
-  }
-
-  return {
-    rulePrefix,
-    beforeThreshold,
-    threshold,
-    afterThreshold,
-  };
-});
-
-const showRiskClassificationLine = computed(() => riskClassificationSegments.value !== null);
 </script>
 
 <template>
   <div :class="styles.host" data-aml-record-top-card>
     <div :class="styles.entityHeadlineGroup">
       <div :class="styles.entityHeadlineBody">
-        <span :class="eyebrowStyles.eyebrowText">{{ ui('Entity of Target Address') }}</span>
+        <span :class="eyebrowStyles.eyebrowText">{{ ui('Entity') }}</span>
         <div :class="styles.entityNameRow">
           <div :class="styles.entityNameMain">
             <span :class="['typography-headline', styles.entityName]">
@@ -168,22 +125,6 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
             </div>
           </template>
         </div>
-        <p
-          v-if="showRiskClassificationLine && riskClassificationSegments"
-          :class="['typography-footnote', styles.scoreMetaSubtext]"
-        >
-          <span
-            v-if="riskClassificationSegments.rulePrefix"
-            :class="styles.scoreMetaSubtextRuleName"
-          >
-            {{ riskClassificationSegments.rulePrefix }}
-          </span>
-          <span>{{ riskClassificationSegments.beforeThreshold }}</span>
-          <span :class="styles.scoreMetaSubtextThreshold">
-            {{ riskClassificationSegments.threshold }}
-          </span>
-          <span>{{ riskClassificationSegments.afterThreshold }}</span>
-        </p>
       </div>
     </div>
   </div>

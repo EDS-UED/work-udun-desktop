@@ -11,11 +11,16 @@ import RiskControlAmlRecordDetailRiskTraceDataList from './RiskControlAmlRecordD
 import styles from './RiskControlAmlRecordDetailRiskTracePanel.module.css';
 import queryResultStyles from './RiskControlAmlRecordDetailQueryResultPanel.module.css';
 
-const props = defineProps<{
-  sourceTrace: RiskControlAmlRiskTraceSection;
-  destinationTrace: RiskControlAmlRiskTraceSection;
-  serviceProvider?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    sourceTrace: RiskControlAmlRiskTraceSection;
+    destinationTrace: RiskControlAmlRiskTraceSection;
+    serviceProvider?: string;
+    /** 嵌在风险画像 QueryResultPanel 内时为 true。 */
+    embedded?: boolean;
+  }>(),
+  { embedded: false },
+);
 
 const { ui } = useAppI18n();
 
@@ -44,7 +49,38 @@ function onPaginatedChange(rows: AmlRiskTraceTableRow[]) {
 </script>
 
 <template>
+  <section
+    v-if="embedded"
+    :class="detailChromeStyles.sectionContent"
+    data-aml-risk-trace-embedded
+  >
+    <div :class="detailChromeStyles.sectionTitleRow">
+      <h3 :class="['typography-body-small-strong', detailChromeStyles.sectionTitle]">
+        {{ ui('AML counterparty risk title') }}
+      </h3>
+    </div>
+
+    <div :class="queryResultStyles.sectionBody">
+      <div :class="queryResultStyles.shallowSubsectionCardCounterpartyTable">
+        <div :class="styles.embeddedCardStack">
+          <RiskControlAmlRecordDetailChainalysisRiskTracePlaceholder
+            v-if="isChainalysisProvider"
+            :rows="traceRows"
+          />
+          <div
+            v-else
+            :class="[styles.dataListTable, styles.embeddedDataListShell]"
+            data-aml-risk-trace-embedded-shell
+          >
+            <RiskControlAmlRecordDetailRiskTraceDataList embedded :rows="traceRows" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div
+    v-else
     :class="[
       detailChromeStyles.appendSection,
       detailChromeStyles.appendSectionTabFlushTop,

@@ -25,10 +25,18 @@ import {
   isDeveloperWebhookPushGridMenuItem,
 } from '@/scenes/manage/manageMenuData';
 import { formatDataListTimeColumnTitle } from '@/scenes/shared/dataListTimeLabelKeys';
+import { autoRuleListScopeDisplayText } from '@/scenes/risk-control/auto-rule/formatAutoRuleListScopeDisplay';
+
+/** 开发者 Webhook 推送 · 推送方式列（自名称 / 事件列合计让出 88px）。 */
+const DEVELOPER_WEBHOOK_PUSH_METHOD_COLUMN_WIDTH = 88;
+const DEVELOPER_WEBHOOK_PUSH_EVENT_WIDTH_SHARE_FOR_METHOD = 44;
 
 /** 开发者 Webhook 推送 · 事件 / 状态列宽偏移（名称列吸收余宽，等价于名称 ± 对应合计）。 */
 const DEVELOPER_WEBHOOK_PUSH_ERROR_EVENT_WIDTH = DATA_GRID_COLUMN_WIDTH.custom + 100;
-const DEVELOPER_WEBHOOK_PUSH_HISTORY_EVENT_WIDTH = DATA_GRID_COLUMN_WIDTH.custom + 50;
+const DEVELOPER_WEBHOOK_PUSH_HISTORY_EVENT_WIDTH =
+  DATA_GRID_COLUMN_WIDTH.custom
+  + 50
+  - DEVELOPER_WEBHOOK_PUSH_EVENT_WIDTH_SHARE_FOR_METHOD;
 const DEVELOPER_WEBHOOK_PUSH_HISTORY_STATUS_WIDTH = DATA_GRID_COLUMN_WIDTH.status + 50;
 
 function resolveDeveloperWebhookPushEventColumnWidth(menuItem?: string): number {
@@ -216,6 +224,18 @@ export function buildPaymentEngineDataGridColumns(
       continue;
     }
 
+    if (developerWebhookPushGrid && column.key === 'webhookPushMethod') {
+      next.push({
+        key: column.key,
+        label: paymentEngineDataGridColumnTitle(translate, column.labelKey),
+        type: 'custom',
+        width: DEVELOPER_WEBHOOK_PUSH_METHOD_COLUMN_WIDTH,
+        align: columnAlign(column),
+        sortable: Boolean(column.sortable),
+      });
+      continue;
+    }
+
     if (developerWebhookPushGrid && column.key === 'webhookPushStatus') {
       next.push({
         key: column.key,
@@ -300,6 +320,31 @@ export function expandDeveloperWebhookPushNameColumn(
   );
   return columns.map((column) =>
     column.key === 'webhookPushName' ? { ...column, width: nameWidth } : column,
+  );
+}
+
+const RISK_CONTROL_LOGS_EVENT_COLUMN_MIN_PX = 646;
+
+/** 风控 AML 日志：事件列吸收 EgDataGrid 可用宽（无操作列）。 */
+export function expandRiskControlLogsEventColumn(
+  columns: DataGridColumn[],
+  containerWidth: number,
+): DataGridColumn[] {
+  if (!Number.isFinite(containerWidth) || containerWidth <= 0) return columns;
+  if (!columns.some((column) => column.key === 'logEvent')) return columns;
+
+  let fixedWidth = 0;
+  for (const column of columns) {
+    if (column.key === 'logEvent') continue;
+    fixedWidth += column.width && column.width > 0 ? column.width : DATA_GRID_COLUMN_WIDTH.custom;
+  }
+
+  const eventWidth = Math.max(
+    RISK_CONTROL_LOGS_EVENT_COLUMN_MIN_PX,
+    Math.floor(containerWidth - fixedWidth),
+  );
+  return columns.map((column) =>
+    column.key === 'logEvent' ? { ...column, width: eventWidth } : column,
   );
 }
 
@@ -449,8 +494,10 @@ function resolvePrimary(
     case 'amlRiskScore':
       return text(row.amlRiskScore);
     case 'autoRuleWaasProject':
-      return text(row.autoRuleWaasProject);
+      return autoRuleListScopeDisplayText(row, translate);
     case 'autoRuleServiceProvider':
+      return text(row.autoRuleServiceProvider);
+    case 'autoRuleProviderScope':
       return text(row.autoRuleServiceProvider);
     case 'webhookNameId':
     case 'webhookNameEvent':
@@ -532,6 +579,8 @@ function resolveSecondary(
         row.subAddressAvailableAmount ?? row.subAddressBalance,
         row.currencySymbol ?? row.orderSymbol,
       );
+    case 'autoRuleProviderScope':
+      return autoRuleListScopeDisplayText(row, translate);
     case 'policyTypeWeight':
       return text(row.policyWeight);
     case 'webhookNameId':

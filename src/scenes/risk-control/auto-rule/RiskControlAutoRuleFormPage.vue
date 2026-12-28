@@ -7,12 +7,8 @@ import {
   EgFlotationTrigger,
   EgButton,
   EgFormSubmission,
-  EgIcon,
-  EgDivider,
   EgInput,
-  EgLinkButton,
 } from '@eds/desktop-components';
-import feedbackStyles from '@eds/desktop-components/molecules/feedback/Feedback.module.css';
 import { useAppI18n } from '@/composables/useAppI18n';
 import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateModeCard.vue';
 import type { RiskControlAutoRuleFormDraft, RiskControlAutoRuleFormMode } from './useRiskControlAutoRuleFlow';
@@ -23,11 +19,15 @@ import {
   CHAINALYSIS_RISK_LEVEL_OPTIONS,
   validateAutoRuleChainalysisRiskLevel,
   validateAutoRuleRiskRatingCriteria,
+  autoRuleRiskScoreThresholdShowsDanger,
+  filterAutoRuleRiskScoreThresholdInput,
   validateAutoRuleRiskScoreThreshold,
 } from './riskControlAutoRuleFormValidation';
 import RiskControlAutoRuleSkipCheckRows from './RiskControlAutoRuleSkipCheckRows.vue';
 import RiskControlAutoRuleOutflowCurrencyField from './RiskControlAutoRuleOutflowCurrencyField.vue';
+import RiskControlAutoRuleInflowAddressTypeField from './RiskControlAutoRuleInflowAddressTypeField.vue';
 import RiskControlAutoRuleOutflowWalletPicker from './RiskControlAutoRuleOutflowWalletPicker.vue';
+import RiskControlAutoRuleInflowWalletPicker from './RiskControlAutoRuleInflowWalletPicker.vue';
 import RiskControlAutoRuleRecipientPicker from './RiskControlAutoRuleRecipientPicker.vue';
 import RiskControlFormHintInfoTrigger from '../RiskControlFormHintInfoTrigger.vue';
 import {
@@ -47,15 +47,12 @@ const WITHDRAWAL_TYPE_MANUAL = 'Manual Transfer';
 const WITHDRAWAL_TYPE_API = 'API Payout';
 const SERVICE_PROVIDER_ELLIPTIC = 'Elliptic';
 const SERVICE_PROVIDER_CHAINALYSIS = 'Chainalysis';
-const AUTO_RULE_ELLIPTIC_UNIT_FEE_DISPLAY = '$0.5';
-const AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY = '$0.6';
 const RISK_CONTROL_ACTION_ALARM = 'Alarm the reviewer(s)/signer(s)';
 const RISK_CONTROL_ACTION_REJECT = 'Reject the withdrawal request';
 const EXCEPTION_HANDLING_SKIP_QUERY = 'Skip the query';
 const EXCEPTION_HANDLING_NOTIFY_DESIGNATED =
   'Notify designated personnel to handle';
 const RISK_ALERT_IN_APP = 'In-app notification';
-const RISK_ALERT_EMAIL = 'Email notification';
 const SCOPE_PICKER_MENU_MAX_HEIGHT = 310;
 
 const optionCardGroupedSurface = {
@@ -83,6 +80,8 @@ const { ui } = useAppI18n();
 const ruleNameBlurred = ref(false);
 const ruleNameFocused = ref(false);
 const riskScoreBlurred = ref(false);
+/** 本次输入含非法字符/超额小数位（已被 filter 截断）— 即时 danger，避免 0.23→0.2 误显合法副文案。 */
+const riskScoreInputRejected = ref(false);
 const localDraft = computed({
   get: () => props.draft,
   set: (value) => emit('update:draft', value),
@@ -93,17 +92,18 @@ watch(
   () => {
     ruleNameBlurred.value = false;
     riskScoreBlurred.value = false;
+    riskScoreInputRejected.value = false;
   },
 );
 
 watch(
   () => localDraft.value.direction,
-  (direction, previousDirection) => {
+  (direction) => {
     if (direction !== 'inflow') return;
-    if (localDraft.value.withdrawalTypeKey) return;
-    if (INFLOW_TRIGGER_TYPE_OPTIONS.length !== 1) return;
-    if (previousDirection === 'inflow') return;
-    patchDraft({ withdrawalTypeKey: INFLOW_TRIGGER_TYPE_OPTIONS[0].titleKey });
+    const defaultKey = INFLOW_TRIGGER_TYPE_OPTIONS[0]?.titleKey;
+    if (!defaultKey) return;
+    if (localDraft.value.withdrawalTypeKey === defaultKey) return;
+    patchDraft({ withdrawalTypeKey: defaultKey });
   },
   { immediate: true },
 );
@@ -132,10 +132,6 @@ const riskAlertRecipientsHintKey = computed(() =>
     : 'Auto rule risk alert recipients inflow hint',
 );
 
-const autoRuleFormFootnoteKey = computed(() =>
-  isOutflow.value ? 'AML query caution coverage limit' : 'Auto rule form footnote inflow',
-);
-
 const riskScoreThresholdHintPrefixKey = computed(() =>
   isOutflow.value
     ? 'Auto rule risk score threshold hint prefix'
@@ -159,12 +155,6 @@ function riskAlertRecipientsValid(draft: RiskControlAutoRuleFormDraft): boolean 
   if (
     draft.riskAlertRecipientKeys.includes(RISK_ALERT_IN_APP)
     && draft.riskAlertInAppRecipientIds.length === 0
-  ) {
-    return false;
-  }
-  if (
-    draft.riskAlertRecipientKeys.includes(RISK_ALERT_EMAIL)
-    && draft.riskAlertEmailTeamMemberIds.length === 0
   ) {
     return false;
   }
@@ -193,7 +183,7 @@ const outflowCurrencyScopeSelected = computed(() => {
 });
 
 const triggerCurrencyScopeToastKey = computed(() => {
-  if (!isOutflow.value || isApiOutflowSelected.value) {
+  if (isOutflow.value && isApiOutflowSelected.value) {
     return 'Auto rule select waas project before currency';
   }
   return 'Auto rule select wallet before currency';
@@ -238,23 +228,42 @@ const ruleNameSubmissionText = computed(() => {
   return ui('Auto rule name length hint');
 });
 
-const riskScoreErrorKey = computed(() => {
-  if (!riskScoreBlurred.value) return '';
-  if (isChainalysisServiceProvider.value) {
-    if (!validateAutoRuleChainalysisRiskLevel(localDraft.value.riskScoreThreshold)) {
-      return 'Auto rule chainalysis risk level required';
-    }
-    return '';
-  }
-  if (!validateAutoRuleRiskScoreThreshold(localDraft.value.riskScoreThreshold)) {
-    return 'Auto rule risk score invalid';
-  }
-  return '';
-});
-
 const riskScoreThresholdHintValue = computed(
   () => localDraft.value.riskScoreThreshold.trim(),
 );
+
+const riskScoreThresholdValid = computed(() => {
+  if (isChainalysisServiceProvider.value) {
+    return validateAutoRuleChainalysisRiskLevel(localDraft.value.riskScoreThreshold);
+  }
+  return validateAutoRuleRiskScoreThreshold(localDraft.value.riskScoreThreshold);
+});
+
+const riskScoreSubmissionVisible = computed(() => {
+  const trimmed = riskScoreThresholdHintValue.value;
+  if (isChainalysisServiceProvider.value) {
+    if (!trimmed) return riskScoreBlurred.value;
+    return !riskScoreThresholdValid.value;
+  }
+  return (
+    riskScoreInputRejected.value
+    || autoRuleRiskScoreThresholdShowsDanger(localDraft.value.riskScoreThreshold)
+  );
+});
+
+const riskScoreSubmissionTextKey = computed(() => {
+  if (!riskScoreSubmissionVisible.value) return '';
+  if (isChainalysisServiceProvider.value) {
+    return 'Auto rule chainalysis risk level required';
+  }
+  return 'Auto rule risk score invalid';
+});
+
+const showRiskScoreAuxiliaryHint = computed(() => {
+  if (!riskScoreThresholdHintValue.value) return false;
+  if (riskScoreInputRejected.value) return false;
+  return riskScoreThresholdValid.value;
+});
 
 const confirmLabel = computed(() =>
   ui(props.mode === 'create' ? 'Create' : 'Save'),
@@ -307,6 +316,7 @@ const canSubmit = computed(() => {
     if (props.scopeTaken(scope, '', props.excludeRuleId)) {
       return false;
     }
+    if (!localDraft.value.inflowAddressTypeIds.length) return false;
   }
   if (!riskAlertRecipientsValid(localDraft.value)) return false;
   return true;
@@ -326,10 +336,9 @@ function selectOutflowScope(
   close();
 }
 
-function selectInflowScope(label: string, close: () => void) {
+function onInflowWalletSelect(label: string) {
   if (isScopeOptionDisabled(label, '')) return;
   patchDraft({ scopeTarget: label, waasProject: label });
-  close();
 }
 
 function onServiceProviderSelect(provider: string) {
@@ -340,6 +349,7 @@ function onServiceProviderSelect(provider: string) {
   if (provider === SERVICE_PROVIDER_CHAINALYSIS) {
     patchDraft({ serviceProvider: provider, riskScoreThreshold: '' });
     riskScoreBlurred.value = false;
+    riskScoreInputRejected.value = false;
     return;
   }
   if (provider === SERVICE_PROVIDER_ELLIPTIC) {
@@ -351,6 +361,7 @@ function onServiceProviderSelect(provider: string) {
         : '7.0',
     });
     riskScoreBlurred.value = false;
+    riskScoreInputRejected.value = false;
     return;
   }
   patchDraft({ serviceProvider: provider });
@@ -375,6 +386,12 @@ function toggleDraftSingleChoice(
   });
 }
 
+function toggleInflowDisableAddressOnRisk() {
+  patchDraft({
+    inflowDisableAddressOnRisk: !localDraft.value.inflowDisableAddressOnRisk,
+  });
+}
+
 function toggleRiskAlertRecipientKey(key: string) {
   const current = localDraft.value.riskAlertRecipientKeys;
   if (current.includes(key)) {
@@ -383,14 +400,6 @@ function toggleRiskAlertRecipientKey(key: string) {
       patchDraft({
         riskAlertRecipientKeys: nextKeys,
         riskAlertInAppRecipientIds: [],
-      });
-      return;
-    }
-    if (key === RISK_ALERT_EMAIL) {
-      patchDraft({
-        riskAlertRecipientKeys: nextKeys,
-        riskAlertEmailTeamMemberIds: [],
-        riskAlertOtherEmails: [],
       });
       return;
     }
@@ -436,24 +445,6 @@ function onWithdrawalTypeSelect(key: string) {
   });
 }
 
-function onInflowTriggerTypeSelect(key: string) {
-  if (localDraft.value.withdrawalTypeKey === key) {
-    patchDraft({
-      withdrawalTypeKey: '',
-      scopeTarget: '',
-      waasProject: '',
-      currencyEntries: [],
-    });
-    return;
-  }
-  patchDraft({
-    withdrawalTypeKey: key,
-    scopeTarget: '',
-    waasProject: '',
-    currencyEntries: [],
-  });
-}
-
 watch(
   () => localDraft.value.serviceProvider,
   (provider) => {
@@ -471,6 +462,18 @@ function patchDraft(partial: Partial<RiskControlAutoRuleFormDraft>) {
   emit('update:draft', { ...localDraft.value, ...partial });
 }
 
+watch(
+  () => props.draft.riskScoreThreshold,
+  (value) => {
+    if (props.draft.serviceProvider === SERVICE_PROVIDER_CHAINALYSIS) return;
+    const filtered = filterAutoRuleRiskScoreThresholdInput(value);
+    if (filtered === value) return;
+    riskScoreInputRejected.value = true;
+    patchDraft({ riskScoreThreshold: filtered });
+  },
+  { flush: 'sync' },
+);
+
 function onRuleNameFocus() {
   ruleNameFocused.value = true;
 }
@@ -478,6 +481,12 @@ function onRuleNameFocus() {
 function onRuleNameBlur() {
   ruleNameFocused.value = false;
   ruleNameBlurred.value = true;
+}
+
+function onRiskScoreThresholdInput(value: string) {
+  const filtered = filterAutoRuleRiskScoreThresholdInput(value);
+  riskScoreInputRejected.value = value !== filtered;
+  patchDraft({ riskScoreThreshold: filtered });
 }
 
 function onRiskScoreBlur() {
@@ -665,88 +674,36 @@ defineExpose({
                     </div>
                   </ProjectCreateModeCard>
               </div>
-              <div
-                v-else
-                role="radiogroup"
-                :aria-label="ui('Deposit Method')"
-                :class="styles.optionCardGroup"
-              >
-                <span :class="styles.outflowRuleTypeLabel">{{ ui('Deposit Method') }}</span>
-                  <ProjectCreateModeCard
-                    v-for="option in INFLOW_TRIGGER_TYPE_OPTIONS"
-                    :key="option.id"
-                    v-bind="optionCardGroupedSurface"
-                    expand-style="embeddedPanel"
-                    radio-name="auto-rule-inflow-trigger-type"
-                    :radio-value="option.id"
-                    :title="ui(option.titleKey)"
-                    :description="''"
-                    :selected="localDraft.withdrawalTypeKey === option.titleKey"
-                    @select="onInflowTriggerTypeSelect(option.titleKey)"
-                  >
-                    <div
-                      :class="styles.embeddedPanelBody"
-                      @click.stop
-                      @mousedown.stop
-                    >
-                      <div :class="styles.cardBodyField">
-                        <span :class="styles.cardBodySectionTitle">{{ ui('Wallet') }}</span>
-                        <EgFlotation
-                          :class="styles.scopeFlotationHost"
-                          placement="bottom"
-                          align="start"
-                          width-mode="trigger"
-                          :show-add="false"
-                          :show-menu-divider="false"
-                          close-on-scroll
-                        >
-                          <template #trigger="{ expanded }">
-                            <EgFlotationTrigger
-                              :class="styles.scopeFlotationTrigger"
-                              trigger-style="subtle"
-                              size="md"
-                              width-mode="adaptive"
-                              :label="scopeWaasTriggerLabel || ui('Please Select')"
-                              :expanded="expanded"
-                            />
-                          </template>
-                          <template #content="{ menuWidth, menuWidthMode, close }">
-                            <EgFlotationMenu
-                              panel-radius="radius-md"
-                              :width-mode="menuWidthMode"
-                              :width="menuWidth"
-                              height-mode="adaptive"
-                              :max-height="SCOPE_PICKER_MENU_MAX_HEIGHT"
-                              :scrollable="true"
-                              :list-scroll="true"
-                              :show-add="false"
-                              :show-divider="false"
-                            >
-                              <EgFlotationMenuItem
-                                v-for="waasOption in OUTFLOW_WAAS_PROJECT_OPTIONS"
-                                :key="waasOption.id"
-                                box-type="text"
-                                :label="waasOption.label"
-                                :show-tag="false"
-                                :disabled="isScopeOptionDisabled(waasOption.label, '')"
-                                :focused="localDraft.scopeTarget === waasOption.label"
-                                @click="selectInflowScope(waasOption.label, close)"
-                              />
-                            </EgFlotationMenu>
-                          </template>
-                        </EgFlotation>
-                      </div>
-                      <div :class="styles.cardBodyField">
-                        <span :class="styles.cardBodySectionTitle">{{ ui('Currency') }}</span>
-                        <RiskControlAutoRuleOutflowCurrencyField
-                          :model-value="localDraft.currencyEntries"
-                          :scope-selected="outflowCurrencyScopeSelected"
-                          :scope-required-toast-key="triggerCurrencyScopeToastKey"
-                          @update:model-value="patchDraft({ currencyEntries: $event })"
-                        />
-                      </div>
-                    </div>
-                  </ProjectCreateModeCard>
+              <div v-else :class="styles.scopeFieldsShell">
+                <div :class="styles.scopeFieldsPanel">
+                <div :class="styles.cardBodyField">
+                  <span :class="styles.cardBodySectionTitle">{{ ui('Wallet') }}</span>
+                  <RiskControlAutoRuleInflowWalletPicker
+                    :class="styles.scopeFlotationHost"
+                    :model-value="localDraft.scopeTarget"
+                    :is-option-disabled="(label) => isScopeOptionDisabled(label, '')"
+                    @update:model-value="onInflowWalletSelect"
+                  />
+                </div>
+                <div :class="styles.cardBodyField">
+                  <span :class="styles.cardBodySectionTitle">{{ ui('Currency') }}</span>
+                  <RiskControlAutoRuleOutflowCurrencyField
+                    :model-value="localDraft.currencyEntries"
+                    :scope-selected="outflowCurrencyScopeSelected"
+                    :scope-required-toast-key="triggerCurrencyScopeToastKey"
+                    @update:model-value="patchDraft({ currencyEntries: $event })"
+                  />
+                </div>
+                <div :class="styles.cardBodyField">
+                  <span :class="styles.cardBodySectionTitle">{{
+                    ui('Auto rule inflow address type')
+                  }}</span>
+                  <RiskControlAutoRuleInflowAddressTypeField
+                    :model-value="localDraft.inflowAddressTypeIds"
+                    @update:model-value="patchDraft({ inflowAddressTypeIds: $event })"
+                  />
+                </div>
+                </div>
               </div>
             </div>
           </section>
@@ -765,33 +722,6 @@ defineExpose({
                   :selected="localDraft.serviceProvider === SERVICE_PROVIDER_ELLIPTIC"
                   @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
                 >
-                  <template #description>
-                    <span :class="styles.serviceProviderFeeLine">
-                      <span :class="styles.serviceProviderFeePrimaryCluster">
-                        <span :class="styles.serviceProviderFeeAmount">
-                          {{ AUTO_RULE_ELLIPTIC_UNIT_FEE_DISPLAY }}
-                        </span>
-                        <span :class="styles.serviceProviderFeeSuffix">
-                          {{ ui('Auto rule service provider per query sep')
-                          }}{{ ui('Auto rule service provider per query unit') }}
-                        </span>
-                      </span>
-                      <EgDivider
-                        type="navigator"
-                        direction="vertical"
-                        :class="styles.serviceProviderFeeDivider"
-                      />
-                      <EgLinkButton
-                        :class="styles.serviceProviderLearnMore"
-                        tone="brand"
-                        size="sm"
-                        href="#"
-                        @click.stop
-                      >
-                        {{ ui('Learn more') }}
-                      </EgLinkButton>
-                    </span>
-                  </template>
                   <template #trailing>
                     <EllipticProviderLogo :class="styles.serviceProviderLogo" />
                   </template>
@@ -805,33 +735,6 @@ defineExpose({
                   :selected="localDraft.serviceProvider === SERVICE_PROVIDER_CHAINALYSIS"
                   @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
                 >
-                  <template #description>
-                    <span :class="styles.serviceProviderFeeLine">
-                      <span :class="styles.serviceProviderFeePrimaryCluster">
-                        <span :class="styles.serviceProviderFeeAmount">
-                          {{ AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY }}
-                        </span>
-                        <span :class="styles.serviceProviderFeeSuffix">
-                          {{ ui('Auto rule service provider per query sep')
-                          }}{{ ui('Auto rule service provider per query unit') }}
-                        </span>
-                      </span>
-                      <EgDivider
-                        type="navigator"
-                        direction="vertical"
-                        :class="styles.serviceProviderFeeDivider"
-                      />
-                      <EgLinkButton
-                        :class="styles.serviceProviderLearnMore"
-                        tone="brand"
-                        size="sm"
-                        href="#"
-                        @click.stop
-                      >
-                        {{ ui('Learn more') }}
-                      </EgLinkButton>
-                    </span>
-                  </template>
                   <template #trailing>
                     <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
                   </template>
@@ -866,8 +769,8 @@ defineExpose({
                 v-if="!isChainalysisServiceProvider"
                 :model-value="localDraft.riskScoreThreshold"
                 width-mode="full"
-                :placeholder="ui('Please Enter')"
-                @update:model-value="(value) => patchDraft({ riskScoreThreshold: value })"
+                :placeholder="ui('Auto rule risk score placeholder')"
+                @update:model-value="onRiskScoreThresholdInput"
                 @blur="onRiskScoreBlur"
               />
               <EgFlotation
@@ -915,30 +818,21 @@ defineExpose({
                   </EgFlotationMenu>
                 </template>
               </EgFlotation>
-              <div
-                v-if="!(riskScoreBlurred && riskScoreErrorKey)"
-                class="eds-form-submission"
-                :class="feedbackStyles.formSubmission"
-              >
-                <span :class="feedbackStyles.formIcon">
-                  <EgIcon name="eds-information-fill" fit fill-tone="primary" />
-                </span>
-                <span :class="feedbackStyles.formBody">
-                  <span :class="feedbackStyles.formText">
-                    <template v-if="isChainalysisServiceProvider">
-                      {{ ui(chainalysisRiskLevelHintKey) }}
-                    </template>
-                    <template v-else>
-                      {{ ui(riskScoreThresholdHintPrefixKey) }}<span :class="styles.riskScoreThresholdHintValue">{{ riskScoreThresholdHintValue }}</span>{{ ui(riskScoreThresholdHintSuffixKey) }}
-                    </template>
-                  </span>
-                </span>
-              </div>
+              <p v-if="showRiskScoreAuxiliaryHint" :class="styles.fieldAuxiliaryHint">
+                <template v-if="isChainalysisServiceProvider">
+                  {{ ui(chainalysisRiskLevelHintKey) }}
+                </template>
+                <template v-else>
+                  {{ ui(riskScoreThresholdHintPrefixKey) }}
+                  <span :class="styles.riskScoreThresholdHintValue">{{ riskScoreThresholdHintValue }}</span>
+                  {{ ui(riskScoreThresholdHintSuffixKey) }}
+                </template>
+              </p>
               <EgFormSubmission
-                v-if="riskScoreBlurred && riskScoreErrorKey"
+                v-if="riskScoreSubmissionVisible"
                 type="danger"
                 :show-link="false"
-                :text="ui(riskScoreErrorKey)"
+                :text="ui(riskScoreSubmissionTextKey)"
               />
             </div>
           </div>
@@ -1054,32 +948,28 @@ defineExpose({
                     "
                   />
                 </ProjectCreateModeCard>
-                <ProjectCreateModeCard
-                  v-bind="optionCardGroupedSurface"
-                  selection-control="checkbox"
-                  expand-style="embeddedPanel"
-                  :title="ui('Email notification')"
-                  :description="''"
-                  :selected="localDraft.riskAlertRecipientKeys.includes(RISK_ALERT_EMAIL)"
-                  @select="toggleRiskAlertRecipientKey(RISK_ALERT_EMAIL)"
-                >
-                  <RiskControlAutoRuleRecipientPicker
-                    :model-value="localDraft.riskAlertEmailTeamMemberIds"
-                    @update:model-value="
-                      (value) => patchDraft({ riskAlertEmailTeamMemberIds: value })
-                    "
-                  />
-                </ProjectCreateModeCard>
               </div>
             </div>
           </section>
 
-    <p :class="styles.formFootnote">
-      <span :class="styles.formFootnoteIcon" aria-hidden="true">
-        <EgIcon name="eds-aml-warning-fill" size="sm" fit fill-tone="primary" />
-      </span>
-      {{ ui(autoRuleFormFootnoteKey) }}
-    </p>
+          <section v-if="!isOutflow" :class="styles.fieldBlock">
+            <span :class="styles.fieldLabel">{{ ui('Auto rule risk handling strategy') }}</span>
+            <div :class="styles.fieldBlockContent">
+              <div :class="styles.optionCardGroup">
+                <ProjectCreateModeCard
+                  v-bind="optionCardGroupedSurface"
+                  selection-control="checkbox"
+                  :title="ui('Auto rule inflow disable address')"
+                  :description="''"
+                  :selected="localDraft.inflowDisableAddressOnRisk"
+                  @select="toggleInflowDisableAddressOnRisk"
+                />
+              </div>
+              <p :class="styles.fieldAuxiliaryHint">
+                {{ ui('Auto rule inflow disable address submission') }}
+              </p>
+            </div>
+          </section>
 
   </div>
 </template>

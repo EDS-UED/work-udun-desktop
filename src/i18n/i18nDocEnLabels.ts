@@ -332,15 +332,19 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   Outflow: 'Outflow',
   Direction: 'Direction',
   'Screening Direction': 'Screening Direction',
-  'Applicable Scope': 'Applicable Scope',
+  'Applicable Scope': 'Applicable Business',
+  'Auto rule list column service provider': 'Service Provider',
+  'Auto rule detail service provider': 'Service Provider',
+  'Auto rule enable status title': 'Enable Rule',
+  'Auto rule disable status title': 'Disable Rule',
   'Auto rule enable inflow confirm':
-    'Once enabled, UDun AML will automatically perform AML queries on inflow requests that trigger this rule. If you have remaining free queries, one free query will be used per check. If your free queries are exhausted, a fee of {fee} USD will be charged per query. Confirm to enable this rule?',
+    'Once enabled, KYT will run automatically on inflow transactions that trigger this rule. Free query quota is used first; if none remains, each query deducts 1 USDT from your subscription account. Confirm to enable?',
   'Auto rule disable inflow confirm':
-    'After disabling the rule, UDun AML will not automatically query for inflow requests that trigger this rule. Are you sure you want to disable it?',
+    'After disabling, transactions already triggered by this rule will still be queried and processed; new transactions will not trigger this rule. Confirm to disable?',
   'Auto rule enable outflow confirm':
     'Once enabled, UDun AML will automatically perform AML queries on the receiving addresses for withdrawal requests that trigger this rule. If you have remaining free queries, one free query will be used per address. If your free queries are exhausted, a fee of {fee} USD will be charged per query. Confirm to enable this rule?',
   'Auto rule disable outflow confirm':
-    'After disabling the rule, UDun AML will not automatically query for withdrawal requests that trigger this rule. Are you sure you want to disable it?',
+    'After disabling, transactions already triggered by this rule will still be queried and processed; new transactions will not trigger this rule. Confirm to disable?',
   'Auto rule create direction hint':
     'Select the transaction direction for this AML screening rule.',
   'Outflow Rule': 'Outflow Rule',
@@ -366,6 +370,9 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Auto rule risk score range hint min tail': ' (very safe)',
   'Auto rule risk score range hint max lead': '; maximum is ',
   'Auto rule risk score range hint max tail': ' (very dangerous)',
+  'Auto rule risk score notes hint':
+    'Minimum risk score is 0.0 (very safe); maximum is 10.0 (very dangerous). “--” means no risk record was found.',
+  'Auto rule risk score placeholder': '0.1–10',
   'AML provider rating no risk': 'No risk',
   'Risk score provider hint elliptic':
     'Elliptic provides a score from 0.0 (very safe) to 10.0 (very dangerous) as the overall risk assessment. If no risk information is found, "No risk" is displayed.',
@@ -394,7 +401,7 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Auto rule risk alert recipients hint':
     'For manual withdrawals, UDun AML sends an in-app notification to the withdrawal initiator when a dangerous address is found. You may also choose additional recipients',
   'Auto rule risk alert recipients inflow hint':
-    'Set at least one in-app or email recipient to receive risk alerts',
+    'When high-risk funds are received, UDun will send risk alerts to designated recipients via the UDun client. For Webhook delivery, configure under Developer → Webhook.',
   'Auto rule form footnote inflow':
     'Upon detecting a risky transaction, UDun AML will disable its receiving address and stop auto collecting the funds from the receiving address to control the risk. Once an address is disabled, UDun AML will not screen transactions to that address until it is manually enabled.',
   'Auto rule inflow risk alert inapp hint':
@@ -424,6 +431,13 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Notify designated personnel to handle': 'Notify Designated Personnel to Handle',
   'Withdrawal initiator': 'Withdrawal Initiator',
   'Screen inflow funds': 'Screen Inflow Funds',
+  'Auto rule inflow address type': 'Address Type',
+  'Auto rule inflow address type api': 'API Address',
+  'Auto rule inflow address type merchant': 'Merchant Address',
+  'Auto rule risk handling strategy': 'Risk Handling Strategy',
+  'Auto rule inflow disable address': 'Disable Address',
+  'Auto rule inflow disable address submission':
+    'To limit risk exposure, addresses that receive high-risk funds are disabled automatically. They can still receive funds but cannot send or sweep; deposit API callbacks move to abnormal callback instead of normal push. Re-enable under Wallet → Address Management.',
   'Screen the receiving address before withdrawal':
     'Screen the Receiving Address Before Withdrawal',
   'AML Exception': 'Exception',
@@ -434,6 +448,7 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'AML Querying': 'AML Querying',
   'AML Query Fee': 'AML Query Fee',
   'AML manual query fee no payment required': 'No payment is required for this query',
+  'AML manual query fee uses free quota': 'Free queries -1',
   'AML manual query submit confirm message':
     'Each AML query requires a payment of {fee}. Continue?',
   'AML manual query submit confirm free lead': 'You have ',
@@ -593,6 +608,20 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Webhook Config': 'Configuration',
   'Webhook Configuration': 'Configuration',
   'AML audit log title': 'Audit Log',
+  'AML audit trigger query section title': 'AML Query Triggered',
+  'AML audit query result section title': 'Query Result',
+  'AML audit webhook notification section title': 'Webhook Notification',
+  'AML audit risk alert notification section title': 'Risk Alert Notification',
+  'AML audit rule name number title': 'Rule Name | Number',
+  'AML audit trigger condition receive amount':
+    'Single receive amount is greater than or equal to {amount} {symbol}',
+  'AML audit execution result title': 'Execution Result',
+  'AML audit risk rating score title': 'Risk Rating | Score',
+  'AML audit risk handling measure title': 'Address Disabled',
+  'AML audit notification event title': 'Notification Event',
+  'AML demo inflow rule name': 'Inbound AML Screening',
+  'AML demo webhook name': 'AML Dangerous Transaction Callback',
+  'AML audit address disable measure': 'Address Disabled',
   'AML query log section title': 'Query Log',
   'AML review log section title': 'Review Log',
   'AML review risk level before': 'Risk Level Before Review',

@@ -62,12 +62,8 @@ function pushToRow(
     webhookPushAttemptCount: record.pushAttemptCount,
     webhookAmlEventId: record.amlEventId,
     webhookManuallyRetried: record.manuallyRetried,
-    ...(record.pushCallbackStream === 'history'
-      ? {
-          callbackTriggerMode:
-            streamIndex % 2 === 0 ? ('auto' as const) : ('manual' as const),
-        }
-      : {}),
+    callbackTriggerMode:
+      streamIndex % 2 === 0 ? ('auto' as const) : ('manual' as const),
   };
 }
 

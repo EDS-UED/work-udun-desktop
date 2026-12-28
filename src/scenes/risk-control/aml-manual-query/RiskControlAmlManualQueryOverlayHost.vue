@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import TradePasswordVerifyPopup from '@/scenes/tasks/shared/TradePasswordVerifyPopup.vue';
 import RiskControlAmlManualQueryExceptionDialog from './RiskControlAmlManualQueryExceptionDialog.vue';
 import RiskControlAmlManualQueryProgressDialog from './RiskControlAmlManualQueryProgressDialog.vue';
-import RiskControlAmlManualQueryResultDialog from './RiskControlAmlManualQueryResultDialog.vue';
 import RiskControlAmlManualQueryStillInProgressDialog from './RiskControlAmlManualQueryStillInProgressDialog.vue';
 import RiskControlAmlManualQueryFailedDialog from './RiskControlAmlManualQueryFailedDialog.vue';
 import { riskControlAmlManualQueryOverlayRegistry } from './riskControlAmlManualQueryOverlayContext';
@@ -23,27 +22,6 @@ const queryProgressOpen = computed({
     if (surface.value) surface.value.queryProgressOpen.value = value;
   },
 });
-
-const resultDialogOpen = computed({
-  get: () => surface.value?.resultDialogOpen.value ?? false,
-  set: (value: boolean) => {
-    if (surface.value) surface.value.resultDialogOpen.value = value;
-  },
-});
-
-const resultTier = computed(() => surface.value?.resultTier.value ?? 'safe');
-
-const resultQueryTarget = computed(
-  () => surface.value?.resultQueryTarget.value ?? '',
-);
-
-const resultQueryType = computed(
-  () => surface.value?.resultQueryType.value ?? 'address',
-);
-
-const resultQueryNetwork = computed(
-  () => surface.value?.resultQueryNetwork.value ?? '',
-);
 
 const exceptionDialogOpen = computed({
   get: () => surface.value?.exceptionDialogOpen.value ?? false,
@@ -79,10 +57,6 @@ function onVerifyClosed(accepted: boolean) {
 
 function onQueryProgressClosed() {
   surface.value?.onQueryProgressClosed();
-}
-
-function onResultDialogClosed() {
-  surface.value?.onResultDialogClosed();
 }
 
 function onExceptionDialogClosed() {
@@ -121,15 +95,6 @@ function onQueryFailedConfirm() {
     v-if="surface"
     v-model:open="queryProgressOpen"
     @closed="onQueryProgressClosed"
-  />
-  <RiskControlAmlManualQueryResultDialog
-    v-if="surface"
-    v-model:open="resultDialogOpen"
-    :tier="resultTier"
-    :query-target="resultQueryTarget"
-    :query-type="resultQueryType"
-    :query-network="resultQueryNetwork"
-    @closed="onResultDialogClosed"
   />
   <RiskControlAmlManualQueryExceptionDialog
     v-if="surface"

@@ -12,6 +12,7 @@ import comboActionStyles from '@eds/desktop-components/molecules/combo/ComboActi
 import { useAppI18n } from '@/composables/useAppI18n';
 import LayoutChromeConfigFormPageChrome from '@/scenes/project/LayoutChromeConfigFormPageChrome.vue';
 import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateModeCard.vue';
+import RiskControlAutoRuleInflowWalletPicker from '@/scenes/risk-control/auto-rule/RiskControlAutoRuleInflowWalletPicker.vue';
 import type { WebhookConfigRecord } from './webhookMockData';
 import { resolveWebhookEndpointVerifyMock } from './webhookEndpointVerifyMock';
 import {
@@ -24,8 +25,9 @@ import {
   endpointUrlIsValid,
   webhookNameHasInvalidCharacters,
   webhookNameAllowsEditSave,
-  webhookNameIsValid,
-  webhookNameLengthValid,
+  webhookNameIsDuplicate,
+  webhookConfigNameIsValid,
+  webhookConfigNameLengthValid,
 } from './webhookFormValidation';
 import {
   webhookCreateFormQaNonce,
@@ -62,6 +64,7 @@ const name = ref('');
 const nameBlurred = ref(false);
 const nameFocused = ref(false);
 const eventSelected = ref(false);
+const walletCatalogLabel = ref('');
 const endpointUrl = ref('');
 const endpointBlurred = ref(false);
 const endpointFocused = ref(false);
@@ -102,6 +105,7 @@ watch(
     nameBlurred.value = false;
     nameFocused.value = false;
     eventSelected.value = false;
+    walletCatalogLabel.value = value?.walletCatalogLabel ?? '';
     endpointBlurred.value = false;
     endpointFocused.value = false;
     endpointVerifyButtonOutcome.value = null;
@@ -130,6 +134,7 @@ function resetWebhookCreateFormForQa() {
   nameBlurred.value = false;
   nameFocused.value = false;
   eventSelected.value = false;
+  walletCatalogLabel.value = '';
   endpointUrl.value = '';
   endpointBlurred.value = false;
   endpointFocused.value = false;
@@ -165,6 +170,10 @@ watch(endpointUrl, () => {
   syncEndpointVerifyStateForCurrentUrl();
 });
 
+const excludeWebhookConfigId = computed(() =>
+  props.mode === 'edit' && props.initial ? props.initial.id : undefined,
+);
+
 const nameShowValidation = computed(() => nameBlurred.value && !nameFocused.value);
 
 const endpointShowValidation = computed(
@@ -174,13 +183,20 @@ const endpointShowValidation = computed(
 const nameSubmissionType = computed(() => {
   if (!nameShowValidation.value) return 'notes' as const;
   if (webhookNameHasInvalidCharacters(name.value)) return 'danger' as const;
-  if (!webhookNameLengthValid(name.value)) return 'danger' as const;
+  if (!webhookConfigNameLengthValid(name.value)) return 'danger' as const;
+  if (webhookNameIsDuplicate(name.value, excludeWebhookConfigId.value)) return 'danger' as const;
   return 'notes' as const;
 });
 
 const nameSubmissionText = computed(() => {
   if (nameShowValidation.value && webhookNameHasInvalidCharacters(name.value)) {
     return ui('Please enter a valid Webhook name');
+  }
+  if (
+    nameShowValidation.value
+    && webhookNameIsDuplicate(name.value, excludeWebhookConfigId.value)
+  ) {
+    return ui('Webhook name duplicate hint');
   }
   return ui('Webhook name length hint');
 });
@@ -214,6 +230,7 @@ const isEditFormDirty = computed(() => {
   return (
     name.value.trim() !== initial.name.trim()
     || endpointUrl.value.trim() !== initial.endpointUrl.trim()
+    || walletCatalogLabel.value.trim() !== (initial.walletCatalogLabel ?? '').trim()
   );
 });
 
@@ -221,9 +238,11 @@ const canSubmit = computed(() => {
   const nameReady =
     props.mode === 'edit'
       ? webhookNameAllowsEditSave(name.value)
-      : webhookNameIsValid(name.value);
+      : webhookConfigNameIsValid(name.value, excludeWebhookConfigId.value);
+  const walletReady = walletCatalogLabel.value.trim().length > 0;
   const formValid =
     eventSelected.value
+    && walletReady
     && nameReady
     && endpointUrlIsValid(endpointUrl.value)
     && endpointVerifiedForSubmit.value;
@@ -352,6 +371,7 @@ function buildDraft(): WebhookConfigRecord {
     id: base?.id ?? `WH-${String(Date.now()).slice(-5)}`,
     name: name.value.trim(),
     eventKey: 'Dangerous transaction',
+    walletCatalogLabel: walletCatalogLabel.value.trim(),
     creatorName: base?.creatorName ?? 'Alex Chen',
     creatorEmail: base?.creatorEmail ?? 'a******n@udun.com',
     createdAt: base?.createdAt ?? new Date().toISOString().replace('T', ' ').slice(0, 19),
@@ -366,7 +386,7 @@ function onSubmit() {
   nameBlurred.value = true;
   endpointBlurred.value = true;
   if (!canSubmit.value) return;
-  if (!webhookNameIsValid(name.value)) return;
+  if (!webhookConfigNameIsValid(name.value, excludeWebhookConfigId.value)) return;
   emit('submit', buildDraft());
 }
 </script>
@@ -412,6 +432,16 @@ function onSubmit() {
                 />
               </div>
             </div>
+          </section>
+
+          <section :class="styles.fieldBlock">
+            <span :class="styles.fieldLabel">{{ ui('Wallet') }}</span>
+            <RiskControlAutoRuleInflowWalletPicker v-model="walletCatalogLabel" />
+            <EgFormSubmission
+              type="notes"
+              :show-link="false"
+              :text="ui('Webhook dangerous transaction wallet hint')"
+            />
           </section>
 
           <div :class="styles.fieldBlock">
@@ -520,6 +550,16 @@ function onSubmit() {
                 />
               </div>
             </div>
+          </section>
+
+          <section :class="styles.fieldBlock">
+            <span :class="styles.fieldLabel">{{ ui('Wallet') }}</span>
+            <RiskControlAutoRuleInflowWalletPicker v-model="walletCatalogLabel" />
+            <EgFormSubmission
+              type="notes"
+              :show-link="false"
+              :text="ui('Webhook dangerous transaction wallet hint')"
+            />
           </section>
 
           <div :class="styles.fieldBlock">

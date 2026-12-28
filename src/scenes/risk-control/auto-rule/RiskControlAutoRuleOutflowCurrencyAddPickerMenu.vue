@@ -351,6 +351,7 @@ function onCancel() {
         <div
           :class="[
             comboActionStyles.flotationBar,
+            !hasDraftSelection && comboActionStyles.flotationBarEnd,
             comboActionStyles.flotationBarCompact,
           ]"
         >
@@ -365,20 +366,10 @@ function onCancel() {
             {{ ui('Clear') }}
           </EgLinkButton>
           <div :class="comboActionStyles.flotationActions">
-            <EgButton
-              tone="brand"
-              variant="text"
-              size="md"
-              @click.stop="onCancel"
-            >
+            <EgButton tone="brand" variant="text" size="md" @click.stop="onCancel">
               {{ ui('Cancel') }}
             </EgButton>
-            <EgButton
-              tone="brand"
-              variant="solid"
-              size="md"
-              @click.stop="onConfirm"
-            >
+            <EgButton tone="brand" variant="solid" size="md" @click.stop="onConfirm">
               {{ ui('Confirm') }}
             </EgButton>
           </div>

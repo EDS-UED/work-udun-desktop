@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue';
-import { closeAllAnchoredTooltips, EgButton, EgIcon } from '@eds/desktop-components';
-import { navigateToBlacklistCreateFromAml } from './blacklist/riskControlBlacklistCreateIntent';
+import { computed } from 'vue';
+import { EgIcon } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
-import { riskControlAmlRecordDetailActionsKey } from './riskControlAmlRecordDetailActionsKey';
-import {
-  resolveAmlManualReviewDefaultRiskLevel,
-  resolveAmlManualReviewShowSafeWaasHintWhenSelectingSafe,
-} from './resolveAmlManualReviewDefaultRiskLevel';
 import detailChromeStyles from '@/scenes/tasks/shared/detailPopupChrome.module.css';
-import { riskControlAmlRecordDetailOverlayRegistry } from './riskControlAmlRecordDetailOverlayContext';
 import type { RiskControlAmlQueryRecordDetail } from './riskControlAmlQueryRecordDetailData';
 import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
 import RiskControlAmlRecordDetailExposureBar from './RiskControlAmlRecordDetailExposureBar.vue';
-import RiskControlAmlRecordDetailManualReviewPopover from './RiskControlAmlRecordDetailManualReviewPopover.vue';
+import RiskControlAmlRecordDetailRiskTracePanel from './RiskControlAmlRecordDetailRiskTracePanel.vue';
 import styles from './RiskControlAmlRecordDetailQueryResultPanel.module.css';
-import triggerStyles from './riskControlAmlActionPopoverTrigger.module.css';
 
 const props = withDefaults(
   defineProps<{
@@ -28,22 +20,6 @@ const props = withDefaults(
 
 const { ui } = useAppI18n();
 
-const overlay = computed(() => riskControlAmlRecordDetailOverlayRegistry.value);
-
-const showBlacklistAction = computed(
-  () => props.detail.riskCustomStyle === 'aml-danger',
-);
-
-const manualReviewDefaultRiskLevel = computed(() =>
-  resolveAmlManualReviewDefaultRiskLevel(props.detail),
-);
-
-const manualReviewShowSafeWaasHintWhenSelectingSafe = computed(() =>
-  resolveAmlManualReviewShowSafeWaasHintWhenSelectingSafe(props.detail),
-);
-
-const amlRecordDetailActions = inject(riskControlAmlRecordDetailActionsKey, null);
-
 const isChainalysisProvider = computed(
   () => resolveAmlServiceProviderKind(props.detail.serviceProvider) === 'chainalysis',
 );
@@ -51,19 +27,6 @@ const isChainalysisProvider = computed(
 const chainalysisCompositionExposure = computed(
   () => props.detail.compositionExposure ?? props.detail.destinationExposure,
 );
-
-function onAddBlacklistNavigate() {
-  closeAllAnchoredTooltips();
-  amlRecordDetailActions?.closeDetail();
-  const recordId =
-    props.detail.collaborationNumber.trim() || props.detail.ruleNumber.trim();
-  navigateToBlacklistCreateFromAml({
-    address: props.detail.targetValue.trim(),
-    networkLabel: props.detail.networkLabel.trim(),
-    amlQueryRecordId: recordId || undefined,
-    prefilledFromAmlQueryRecord: true,
-  });
-}
 
 function formatDirectionHighRiskPercent(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -162,96 +125,11 @@ function formatDirectionHighRiskPercent(value: number): string {
       </div>
     </section>
 
-    <section :class="detailChromeStyles.sectionContent">
-      <div :class="[detailChromeStyles.sectionTitleRow, styles.handlingTitleRow]">
-        <div :class="styles.handlingIntro">
-          <h3 :class="['typography-body-small-strong', styles.handlingSectionTitle]">
-            {{ ui('AML handling recommendations title') }}
-          </h3>
-          <p :class="styles.handlingLead">
-            {{ ui('AML handling recommendations lead') }}
-          </p>
-        </div>
-      </div>
-
-      <div :class="styles.sectionBody">
-        <div :class="styles.actionCardRow">
-          <div v-if="showBlacklistAction" :class="styles.actionCard">
-            <div :class="styles.actionCardHead">
-              <span
-                :class="[styles.actionCardIconShell, styles.actionCardIconShellBlacklist]"
-              >
-                <span :class="styles.actionCardIconGlyph">
-                  <EgIcon name="eds-black-list-fill" fit fill-tone="primary" />
-                </span>
-              </span>
-              <div :class="styles.actionCardCopy">
-                <span :class="styles.actionTitle">
-                  {{ ui('AML handling blacklist title') }}
-                </span>
-                <span :class="styles.actionDesc">
-                  {{ ui('AML handling blacklist desc') }}
-                </span>
-              </div>
-            </div>
-            <div :class="styles.actionCardAction">
-              <span :class="triggerStyles.triggerHost">
-                <EgButton
-                  variant="solid"
-                  tone="danger"
-                  size="md"
-                  @click="onAddBlacklistNavigate"
-                >
-                  {{ ui('Add Blacklist') }}
-                </EgButton>
-              </span>
-            </div>
-          </div>
-
-          <div :class="styles.actionCard">
-            <div :class="styles.actionCardHead">
-              <span :class="styles.actionCardIconShell">
-                <span :class="styles.actionCardIconGlyph">
-                  <EgIcon name="eds-stamp-fill" fit fill-tone="primary" />
-                </span>
-              </span>
-              <div :class="styles.actionCardCopy">
-                <span :class="styles.actionTitle">
-                  {{ ui('AML handling manual review title') }}
-                </span>
-                <span :class="styles.actionDesc">
-                  {{ ui('AML handling manual review desc') }}
-                </span>
-              </div>
-            </div>
-            <div :class="styles.actionCardAction">
-              <RiskControlAmlRecordDetailManualReviewPopover
-                :initial-risk-level="manualReviewDefaultRiskLevel"
-                :show-safe-waas-hint-when-selecting-safe="manualReviewShowSafeWaasHintWhenSelectingSafe"
-                @submit="(level) => overlay?.onManualReviewSubmit(level)"
-              />
-            </div>
-          </div>
-
-          <div :class="styles.actionCard">
-            <div :class="styles.actionCardHead">
-              <span :class="styles.actionCardIconShell">
-                <span :class="styles.actionCardIconGlyph">
-                  <EgIcon name="eds-text-order-fill" fit fill-tone="primary" />
-                </span>
-              </span>
-              <div :class="styles.actionCardCopy">
-                <span :class="styles.actionTitle">
-                  {{ ui('AML handling report title') }}
-                </span>
-                <span :class="styles.actionDesc">
-                  {{ ui('AML handling report desc') }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <RiskControlAmlRecordDetailRiskTracePanel
+      embedded
+      :source-trace="detail.sourceTrace"
+      :destination-trace="detail.destinationTrace"
+      :service-provider="detail.serviceProvider"
+    />
   </div>
 </template>

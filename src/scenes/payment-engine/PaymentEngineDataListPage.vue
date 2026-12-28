@@ -909,6 +909,10 @@ function onWebhookGridRepush(row: PaymentEngineRecordRow) {
   webhookFlow?.requestRepush(row);
 }
 
+function onWebhookGridIgnore(row: PaymentEngineRecordRow) {
+  webhookFlow?.requestIgnorePush(row);
+}
+
 function onRowClick(data: DataListItem) {
   const row = recordRow(data);
   if (props.rowClickHandler?.(row, props.menuItem)) return;
@@ -1271,6 +1275,7 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
             :on-batch-action="handleBatchAction"
             @row-click="onGridRowClick"
             @webhook-repush="onWebhookGridRepush"
+            @webhook-ignore="onWebhookGridIgnore"
             @callback-push-order="onCallbackPushOrder"
             @callback-ignore="onCallbackIgnore"
           />
@@ -1309,6 +1314,7 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
         :on-batch-action="handleBatchAction"
         @row-click="onGridRowClick"
         @webhook-repush="onWebhookGridRepush"
+        @webhook-ignore="onWebhookGridIgnore"
         @callback-push-order="onCallbackPushOrder"
         @callback-ignore="onCallbackIgnore"
       />

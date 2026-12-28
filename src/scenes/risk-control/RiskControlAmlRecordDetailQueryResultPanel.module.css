@@ -11,7 +11,7 @@
 .queryResultEmbeddedStack {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
+  gap: var(--spacing-4);
   width: 100%;
 }
 
@@ -48,6 +48,15 @@
   box-sizing: border-box;
 }
 
+/** 交易对手风险内嵌表：透明底 + 描边 + 圆角 clip；风险构成仍用 shallowSubsectionCard 浅底。 */
+.shallowSubsectionCardCounterpartyTable {
+  composes: shallowSubsectionCard;
+  padding: 0;
+  overflow: clip;
+  background: transparent;
+  border: var(--stroke-xs) solid var(--stroke-divider-page);
+}
+
 .compositionStack {
   display: flex;
   flex-direction: column;
@@ -71,14 +80,6 @@
 
 .compositionSummaryLabel {
   color: var(--text-base-secondary);
-}
-
-.queryResultDisclaimer {
-  margin: 0;
-  padding-inline: var(--spacing-3);
-  color: var(--text-base-tertiary);
-  font-style: italic;
-  box-sizing: border-box;
 }
 
 .subsectionTitle {

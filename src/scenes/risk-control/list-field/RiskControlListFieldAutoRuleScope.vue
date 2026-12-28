@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { EgListFieldOverflowText } from '@eds/desktop-components';
-import { useAppI18n } from '@/composables/useAppI18n';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
-import { isInflowTriggerTypeKey } from '@/scenes/risk-control/auto-rule/riskControlAutoRuleInflowTriggerOptions';
-import styles from './RiskControlListFieldAutoRuleScope.module.css';
+import { useAppI18n } from '@/composables/useAppI18n';
+import { autoRuleListScopeDisplayText } from '@/scenes/risk-control/auto-rule/formatAutoRuleListScopeDisplay';
+import fieldStyles from './RiskControlListFieldAutoRuleScope.module.css';
 
 const props = defineProps<{
   row: PaymentEngineRecordRow;
@@ -12,17 +12,11 @@ const props = defineProps<{
 
 const { ui } = useAppI18n();
 
-const scopeText = computed(() => {
-  const scopeKey = props.row.autoRuleScopeKey?.trim();
-  if (scopeKey && isInflowTriggerTypeKey(scopeKey)) {
-    return ui(scopeKey);
-  }
-  return ui('Screen inflow funds');
-});
+const scopeText = computed(() => autoRuleListScopeDisplayText(props.row, ui));
 </script>
 
 <template>
-  <div :class="styles.host">
+  <div :class="fieldStyles.host">
     <EgListFieldOverflowText :text="scopeText" variant="primary" />
   </div>
 </template>

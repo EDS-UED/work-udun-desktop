@@ -8,6 +8,59 @@
   box-sizing: border-box;
 }
 
+.hostEmbedded {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.hostEmbedded :global(.eds-data-grid) {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.hostEmbedded :global(.eds-data-grid > div:first-of-type) {
+  flex: 0 0 auto;
+  overflow: hidden;
+  overscroll-behavior: auto;
+  padding-top: 0;
+  padding-bottom: 0;
+  scrollbar-width: none;
+}
+
+.hostEmbedded :global(.eds-data-grid > div:first-of-type::-webkit-scrollbar) {
+  display: none;
+}
+
+.hostEmbedded :global(.eds-data-grid [class*='scrollBarDivider']),
+.hostEmbedded :global(.eds-data-grid [class*='scrollBar']) {
+  display: none;
+}
+
+.hostEmbedded :global(.eds-data-grid [class*='pinTriggerHost']) {
+  display: none;
+}
+
+/* EgDataGrid 表头 hover 会为钉选预留 spacing-6；本表无钉选，勿压缩标题区。 */
+.hostEmbedded :global(.eds-data-grid [class*='headerCell']:hover [class*='headerTitleGroup']),
+.hostEmbedded :global(.eds-data-grid [class*='headerCell']:focus-within [class*='headerTitleGroup']),
+.hostEmbedded :global(.eds-data-grid [class*='headerContentPinned'] [class*='headerTitleGroup']) {
+  max-width: 100%;
+}
+
+.hostEmbedded :global(.eds-data-grid [class*='fixedLeftEdge']::before) {
+  display: none;
+}
+
+.hostEmbedded :global(.eds-data-grid tbody [class*='fillerRow']) {
+  display: none;
+}
+
+.hostEmbedded :global(.eds-data-grid [class*='table']) {
+  width: 100%;
+  min-width: 0;
+}
+
 /**
  * 详情内嵌表：EDS `.table` 带 `min-width: 100%`，容器比列宽总和宽时 table-layout:fixed 会按比例撑列
  *（序号列 64px 常被撑到 ~77px）。只在本壳取消 100% 下限，列宽跟 colgroup / INDEX_COLUMN_WIDTH 走。

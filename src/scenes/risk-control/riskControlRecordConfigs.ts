@@ -24,10 +24,11 @@ const AUTOMATION_CREATOR_TIME_COLUMN_MIN_WIDTH = '200px';
 const AUTOMATION_STATUS_COLUMN_MIN_WIDTH = '112px';
 const AUTOMATION_ACTIONS_COLUMN_MIN_WIDTH = '160px';
 
-/** 自动规则 · 首列固定；适用范围与服务商双 flex 均分余量。 */
-const AUTO_RULE_NAME_ID_COLUMN_MIN_WIDTH = '240px';
-const AUTO_RULE_WAAS_PROJECT_COLUMN_MIN_WIDTH = '160px';
-const AUTO_RULE_SERVICE_PROVIDER_COLUMN_MIN_WIDTH = '128px';
+/** 自动规则 · 规则名称|编号 → 服务商|适用业务 → 状态 → 创建人|创建时间 → 操作。 */
+const AUTO_RULE_NAME_ID_COLUMN_MIN_WIDTH = '200px';
+/** combo 列 min 须与其它列合计 ≤ 列表容器预算，否则 responsive 会挤掉中间的 ruleCreatorTime（EDS getVisibleColumnSlotIndices）。 */
+const AUTO_RULE_PROVIDER_SCOPE_COLUMN_MIN_WIDTH = '200px';
+const AUTO_RULE_CREATOR_TIME_COLUMN_MIN_WIDTH = '200px';
 const AUTO_RULE_STATUS_COLUMN_MIN_WIDTH = '112px';
 const AUTO_RULE_ACTIONS_COLUMN_MIN_WIDTH = '168px';
 
@@ -43,9 +44,8 @@ const AML_ENTITY_TAGS_COLUMN_MIN_WIDTH = '142px';
 const AML_QUERY_TIME_COLUMN_MIN_WIDTH = '176px';
 const AML_RISK_SCORE_COLUMN_MIN_WIDTH = '152px';
 
-const LOGS_EVENT_COLUMN_MIN_WIDTH = '666px';
+const LOGS_EVENT_COLUMN_MIN_WIDTH = '646px';
 const LOGS_TIME_COLUMN_MIN_WIDTH = '180px';
-const LOGS_ACTIONS_COLUMN_MIN_WIDTH = '80px';
 
 /** 策略 · 5 列：规则名称|编号 → 策略类型|权重 → 创建人|创建时间 → 策略状态 → 操作。 */
 const POLICY_SETTINGS_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
@@ -163,23 +163,20 @@ const AUTO_RULES_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
   {
     key: 'ruleNameId',
     labelKey: 'Rule Name',
-    secondaryLabelKey: 'ID',
+    secondaryLabelKey: 'Number',
     minWidth: AUTO_RULE_NAME_ID_COLUMN_MIN_WIDTH,
-    width: AUTO_RULE_NAME_ID_COLUMN_MIN_WIDTH,
     headerKind: 'combo',
+    flexGrow: false,
     displayOrder: 1,
   },
   {
-    key: 'autoRuleWaasProject',
-    labelKey: 'Applicable Scope',
-    minWidth: AUTO_RULE_WAAS_PROJECT_COLUMN_MIN_WIDTH,
+    key: 'autoRuleProviderScope',
+    labelKey: 'Auto rule list column service provider',
+    secondaryLabelKey: 'Applicable Scope',
+    minWidth: AUTO_RULE_PROVIDER_SCOPE_COLUMN_MIN_WIDTH,
+    headerKind: 'combo',
+    flexGrow: true,
     displayOrder: 2,
-  },
-  {
-    key: 'autoRuleServiceProvider',
-    labelKey: 'Service Provider',
-    minWidth: AUTO_RULE_SERVICE_PROVIDER_COLUMN_MIN_WIDTH,
-    displayOrder: 3,
   },
   {
     key: 'ruleEnabled',
@@ -187,6 +184,16 @@ const AUTO_RULES_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
     minWidth: AUTO_RULE_STATUS_COLUMN_MIN_WIDTH,
     width: AUTO_RULE_STATUS_COLUMN_MIN_WIDTH,
     align: 'center',
+    flexGrow: false,
+    displayOrder: 3,
+  },
+  {
+    key: 'ruleCreatorTime',
+    labelKey: 'Creator',
+    secondaryLabelKey: 'Creation Time UTC+08:00',
+    minWidth: AUTO_RULE_CREATOR_TIME_COLUMN_MIN_WIDTH,
+    headerKind: 'combo',
+    flexGrow: false,
     displayOrder: 4,
   },
   {
@@ -237,13 +244,13 @@ const AML_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
   },
 ];
 
+/** AML 日志 · EgDataGrid：无详情/操作列，事件列吸收原操作列与表格余宽（paymentEngineRecordDataGrid.expandRiskControlLogsEventColumn）。 */
 const LOGS_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
   {
     key: 'logEvent',
     labelKey: 'Event',
     minWidth: LOGS_EVENT_COLUMN_MIN_WIDTH,
-    width: LOGS_EVENT_COLUMN_MIN_WIDTH,
-    flexGrow: false,
+    flexGrow: true,
     displayOrder: 1,
   },
   {
@@ -254,14 +261,6 @@ const LOGS_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
     sortable: true,
     flexGrow: false,
     displayOrder: 2,
-  },
-  {
-    key: 'logActions',
-    labelKey: 'Action',
-    minWidth: LOGS_ACTIONS_COLUMN_MIN_WIDTH,
-    align: 'end',
-    flexGrow: false,
-    displayOrder: 3,
   },
 ];
 

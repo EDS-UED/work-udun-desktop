@@ -16,7 +16,7 @@ export function buildRiskControlAutoRuleCreatePlaceholderRow(): PaymentEngineRec
     ruleEnabled: true,
     autoRuleDirection: 'inflow',
     autoRuleScopeKey: 'Manual Transfer',
-    autoRuleWaasProject: 'Doris Stodio',
+    autoRuleWaasProject: 'Pixel Studio Pr.',
     autoRuleServiceProvider: 'Elliptic',
   };
 }

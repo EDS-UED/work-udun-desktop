@@ -4,6 +4,8 @@
 
 > 规范在 `.cursor/rules/*.mdc`（Cursor `alwaysApply` 自动加载）。本文件仅作入口跳转；分工以 `work.mdc` §0.1 为准。
 
+> **Git（已定）**：`yang` / `main` **两条无关历史**（`merge-base` 空，对齐 work-cregis-desktop）。日常 **只 commit/push `yang`**；**仅用户说「合并」** 才叠 **main** 定档快照。细则 **`work.mdc` §2.4 双分支图形态** · [`docs/git-branch-workflow.md`](docs/git-branch-workflow.md)。
+
 | 文件 | 用途 |
 |------|------|
 | [`.cursor/rules/work.mdc`](.cursor/rules/work.mdc) | **Agent 入口 + 边界真源** — 规则分工、硬约束速查、EDS 边界、工程 / Git 关键词 / 推送、挂载、组件选型、i18n、全局机制、模块定稿、校验 |

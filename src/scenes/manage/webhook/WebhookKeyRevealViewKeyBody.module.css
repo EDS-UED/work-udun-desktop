@@ -25,11 +25,6 @@
   min-width: 0;
 }
 
-.keyLabel {
-  composes: typography-footnote from global;
-  color: var(--text-base-secondary);
-}
-
 .keyValueLine {
   display: inline-flex;
   align-items: center;

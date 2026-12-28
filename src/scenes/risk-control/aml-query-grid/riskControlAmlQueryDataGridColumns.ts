@@ -1,7 +1,6 @@
 import type {
   DataGridAddressValue,
   DataGridColumn,
-  DataGridCurrencyValue,
   DataGridCustomValue,
   DataGridItem,
   DataGridStatusValue,
@@ -11,12 +10,10 @@ import {
   resolveRiskControlAmlQueryRecordDetail,
   type RiskControlAmlQueryRecordDetail,
 } from '@/scenes/risk-control/riskControlAmlQueryRecordDetailData';
-import { resolveAmlQueryCanonicalNetworkLabel } from '@/scenes/risk-control/riskControlAmlQueryOptions';
 import { resolveRiskControlAmlQueryTargetValue } from '@/scenes/risk-control/resolveRiskControlAmlQueryTargetValue';
 import { formatAmlProviderRiskRatingValue } from '@/scenes/risk-control/resolveAmlProviderRiskRatingDisplay';
 import { AML_EXCEPTION_HANDLED_RISK_LABEL_KEY } from '@/scenes/risk-control/riskControlAmlQueryRecordStore';
 import { resolveAmlRiskRatingVisual } from '@/scenes/risk-control/list-field/resolveAmlRiskRatingVisual';
-import { resolveDataGridCurrencyNetworkTag } from '@/scenes/shared/data-grid/dataGridCurrencyNetworkTag';
 import {
   buildDataGridIndexColumn,
   DATA_GRID_COLUMN_WIDTH,
@@ -24,9 +21,8 @@ import {
 
 export const RISK_CONTROL_AML_QUERY_GRID_MENU_ITEM = 'AML' as const;
 
-const AML_QUERY_GRID_CURRENCY_COLUMN_WIDTH = DATA_GRID_COLUMN_WIDTH.network;
-const AML_QUERY_GRID_SCORE_COLUMN_WIDTH = 80;
-const AML_QUERY_GRID_INITIATOR_COLUMN_WIDTH = 272;
+const AML_QUERY_GRID_SCORE_COLUMN_WIDTH = 96;
+const AML_QUERY_GRID_INITIATOR_COLUMN_WIDTH = 112;
 const AML_QUERY_GRID_ENTITY_COLUMN_WIDTH = 240;
 
 function resolveAmlQueryTriggerModeTagLabel(
@@ -69,25 +65,6 @@ function buildAmlQueryObjectRightTags(label: string): DataGridAddressValue['righ
       label,
       size: 'sm',
     },
-  };
-}
-
-function resolveAmlQueryCurrencyValue(
-  row: PaymentEngineRecordRow,
-  detail: RiskControlAmlQueryRecordDetail,
-): DataGridCurrencyValue | '' {
-  const unit = row.amlCurrencySymbol?.trim() || row.orderSymbol?.trim() || detail.transactionSymbol;
-  const crypto = row.amlCurrencyCryptoName?.trim();
-  const networkLabel = row.amlCurrencyNetworkLabel?.trim();
-  const network = resolveDataGridCurrencyNetworkTag(
-    unit,
-    networkLabel ? resolveAmlQueryCanonicalNetworkLabel(networkLabel) : undefined,
-  );
-  if (!unit && !crypto) return '';
-  return {
-    unit: unit || '--',
-    crypto: crypto || undefined,
-    network,
   };
 }
 
@@ -154,21 +131,9 @@ export function buildRiskControlAmlQueryDataGridColumns(
     },
     {
       key: 'riskScore',
-      label: translate('Score'),
+      label: translate('Risk Score'),
       width: AML_QUERY_GRID_SCORE_COLUMN_WIDTH,
       align: 'left',
-    },
-    {
-      key: 'currency',
-      label: translate('Currency'),
-      type: 'currency',
-      width: AML_QUERY_GRID_CURRENCY_COLUMN_WIDTH,
-    },
-    {
-      key: 'initiator',
-      label: translate('Requester'),
-      type: 'initiator',
-      width: AML_QUERY_GRID_INITIATOR_COLUMN_WIDTH,
     },
     {
       key: 'entity',
@@ -177,6 +142,12 @@ export function buildRiskControlAmlQueryDataGridColumns(
       type: 'custom',
       width: AML_QUERY_GRID_ENTITY_COLUMN_WIDTH,
       custom: { secondary: true },
+    },
+    {
+      key: 'initiator',
+      label: translate('Requester'),
+      type: 'initiator',
+      width: AML_QUERY_GRID_INITIATOR_COLUMN_WIDTH,
     },
     {
       key: 'queryTime',
@@ -204,7 +175,6 @@ export function toRiskControlAmlQueryGridItem(
       ),
     },
     riskRating: resolveAmlQueryRiskStatusValue(row, translate),
-    currency: resolveAmlQueryCurrencyValue(row, detail),
     initiator: resolveAmlQueryInitiatorCell(row, detail, translate),
     entity: resolveAmlQueryEntityValue(detail),
     queryTime: row.amlQueryTimeDisplay ?? row.createdAt,

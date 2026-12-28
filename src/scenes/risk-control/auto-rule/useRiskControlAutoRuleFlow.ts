@@ -27,6 +27,7 @@ import {
   joinManualOutflowWalletLabels,
   outflowWalletIdsFromScopeText,
 } from './riskControlAutoRuleOutflowScopeOptions';
+import { resolveInflowAddressTypeIdsForForm } from './riskControlAutoRuleInflowAddressTypeOptions';
 
 const WITHDRAWAL_TYPE_MANUAL = 'Manual Transfer';
 
@@ -48,6 +49,10 @@ export type RiskControlAutoRuleFormDraft = {
   scopeWalletIds: string[];
   /** 人工出款 · 币种阈值（可选填金额，空=0）。 */
   currencyEntries: RiskControlAutoRuleOutflowCurrencyEntry[];
+  /** 收款筛查 · 地址类型多选（API 地址、商户地址）。 */
+  inflowAddressTypeIds: string[];
+  /** 收款 · 风险处置：接收到高风险资金时自动禁用地址。 */
+  inflowDisableAddressOnRisk: boolean;
   skipWhitelist: boolean;
   skipInternal: boolean;
   screeningNodeKey: string;
@@ -91,10 +96,12 @@ function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormD
     scopeTarget: '',
     scopeWalletIds: [],
     currencyEntries: [],
+    inflowAddressTypeIds: [],
+    inflowDisableAddressOnRisk: false,
     skipWhitelist: true,
     skipInternal: true,
     screeningNodeKey: 'Before approval process',
-    riskScoreThreshold: '7.0',
+    riskScoreThreshold: '',
     riskControlActionKey: 'Alarm the reviewer(s)/signer(s)',
     exceptionHandlingKey: 'Skip the query',
     exceptionHandlerMemberIds: [],
@@ -154,6 +161,12 @@ function draftFromRow(row: PaymentEngineRecordRow): RiskControlAutoRuleFormDraft
       direction === 'inflow'
         ? snapshot.waasProject || base.waasProject
         : base.waasProject,
+    inflowAddressTypeIds:
+      direction === 'inflow' ? resolveInflowAddressTypeIdsForForm(snapshot) : [],
+    inflowDisableAddressOnRisk:
+      direction === 'inflow'
+        ? snapshot.inflowDisableAddressOnRisk ?? false
+        : false,
   };
 }
 
@@ -180,6 +193,7 @@ export function useRiskControlAutoRuleFlow() {
   const verifyIntent = ref<RiskControlAutoRuleVerifyIntent>('form-submit');
 
   const statusToggleDialogOpen = ref(false);
+  const statusToggleTitleKey = ref('Auto rule enable status title');
   const statusToggleConfirmMessage = ref('');
   const pendingStatusToggle = ref<{ rowId: string; nextEnabled: boolean } | null>(null);
 
@@ -241,6 +255,9 @@ export function useRiskControlAutoRuleFlow() {
   function requestStatusToggle(row: PaymentEngineRecordRow, nextEnabled: boolean) {
     closeAllAnchoredTooltips();
     pendingStatusToggle.value = { rowId: row.id, nextEnabled };
+    statusToggleTitleKey.value = nextEnabled
+      ? 'Auto rule enable status title'
+      : 'Auto rule disable status title';
     statusToggleConfirmMessage.value = resolveStatusToggleConfirmMessage(
       ui,
       row.autoRuleDirection ?? 'inflow',
@@ -404,6 +421,7 @@ export function useRiskControlAutoRuleFlow() {
     confirmDelete,
     cancelDelete,
     statusToggleDialogOpen,
+    statusToggleTitleKey,
     statusToggleConfirmMessage,
     requestStatusToggle,
     confirmStatusToggle,

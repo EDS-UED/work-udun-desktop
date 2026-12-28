@@ -14,10 +14,23 @@ import {
 } from './riskControlAutoRuleDetailData';
 import { autoRuleTeamMemberById } from './auto-rule/riskControlAutoRuleMemberOptions';
 import { isInflowTriggerTypeKey } from './auto-rule/riskControlAutoRuleInflowTriggerOptions';
+import {
+  formatInflowAddressTypeDetailValue,
+} from './auto-rule/riskControlAutoRuleInflowAddressTypeOptions';
 
 export const AUTO_RULE_CREATOR_ITEM_KEY = 'auto-rule-creator';
 export const AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY = 'auto-rule-alert-recipient';
 export const AUTO_RULE_CURRENCIES_ITEM_KEY = 'auto-rule-currencies';
+
+/** initiated-by 变体默认带演示设备信息；接收人只展示姓名与邮箱。 */
+function createDetailPersonRowWithoutDevice(
+  overrides: Parameters<typeof createDetailApplyItemRow>[1],
+): DetailItemData {
+  return {
+    ...createDetailApplyItemRow('initiated-by', overrides),
+    valueDeviceInfo: undefined,
+  };
+}
 
 export {
   buildRiskControlCurrencyConditionValueEntries as buildAutoRuleCurrencyConditionValueEntries,
@@ -98,7 +111,7 @@ function buildOutflowTriggerItems(
     {
       ...createDetailApplyItemRow('text', {
         key: 'auto-rule-service-provider',
-        title: translate('Service Provider'),
+        title: translate('Auto rule detail service provider'),
         value: detail.serviceProvider,
       }),
       titleIcon: 'eds-circle-pentagram',
@@ -137,7 +150,7 @@ function buildOutflowTriggerItems(
     },
   );
 
-  appendOutflowRiskAlertRecipientItems(detail, translate, items);
+  appendAutoRuleRiskAlertRecipientItems(detail, translate, items);
 
   return items;
 }
@@ -145,7 +158,25 @@ function buildOutflowTriggerItems(
 const RISK_ALERT_IN_APP = 'In-app notification';
 const RISK_ALERT_EMAIL = 'Email notification';
 
-function appendOutflowRiskAlertRecipientItems(
+function buildInflowDepositMethodItem(
+  detail: ReturnType<typeof resolveRiskControlAutoRuleRecordDetail>,
+  translate: (key: string) => string,
+): DetailItemData {
+  return {
+    ...createDetailApplyItemRow('text', {
+      key: 'auto-rule-inflow-trigger-type',
+      title: translate('Deposit Method'),
+      value: translate(
+        isInflowTriggerTypeKey(detail.withdrawalTypeKey ?? '')
+          ? (detail.withdrawalTypeKey ?? 'Screen inflow funds')
+          : 'Screen inflow funds',
+      ),
+    }),
+    titleIcon: 'eds-business-type',
+  };
+}
+
+function appendAutoRuleRiskAlertRecipientItems(
   detail: ReturnType<typeof resolveRiskControlAutoRuleRecordDetail>,
   translate: (key: string) => string,
   items: DetailItemData[],
@@ -172,7 +203,7 @@ function appendOutflowRiskAlertRecipientItems(
         const member = autoRuleTeamMemberById(id);
         const isFirstAlertRow = alertRowIndex === 0;
         items.push({
-          ...createDetailApplyItemRow('initiated-by', {
+          ...createDetailPersonRowWithoutDevice({
             key:
               isFirstAlertRow && index === 0
                 ? AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY
@@ -237,6 +268,9 @@ export function buildRiskControlAutoRuleDetailSections(
       valueSymbolAvatarName: detail.creatorAvatarName,
       valueSecondary: detail.creatorEmailMasked,
     }),
+    ...(detail.direction === 'inflow'
+      ? [buildInflowDepositMethodItem(detail, translate)]
+      : []),
     createDetailApplyItemRow('time', {
       key: 'auto-rule-created-at',
       title: translate('Creation Time'),
@@ -250,35 +284,44 @@ export function buildRiskControlAutoRuleDetailSections(
       const inflowItems: DetailItemData[] = [
         {
           ...createDetailApplyItemRow('text', {
-            key: 'auto-rule-inflow-trigger-type',
-            title: translate('Deposit Method'),
-            value: translate(
-              isInflowTriggerTypeKey(detail.withdrawalTypeKey ?? '')
-                ? (detail.withdrawalTypeKey ?? 'Screen inflow funds')
-                : 'Screen inflow funds',
-            ),
-          }),
-          titleIcon: 'eds-business-type',
-        },
-        {
-          ...createDetailApplyItemRow('text', {
             key: 'auto-rule-waas-project',
             title: translate('Wallet'),
             value: detail.waasProject,
           }),
           titleIcon: 'eds-wallet',
         },
+      ];
+      if (currencyItem) inflowItems.push(currencyItem);
+      inflowItems.push(
+        createDetailApplyItemRow('type', {
+          key: 'auto-rule-inflow-address-type',
+          title: translate('Auto rule inflow address type'),
+          value: formatInflowAddressTypeDetailValue(
+            detail.inflowAddressTypeIds,
+            translate,
+          ),
+        }),
         {
           ...createDetailApplyItemRow('text', {
             key: 'auto-rule-service-provider',
-            title: translate('Service Provider'),
+            title: translate('Auto rule detail service provider'),
             value: detail.serviceProvider,
           }),
           titleIcon: 'eds-circle-pentagram',
         },
-      ];
-      if (currencyItem) inflowItems.push(currencyItem);
+      );
       inflowItems.push(
+        {
+          ...createDetailApplyItemRow('text', {
+            key: 'auto-rule-inflow-risk-handling',
+            title: translate('Auto rule risk handling strategy'),
+            value:
+              detail.inflowDisableAddressOnRisk === true
+                ? translate('Auto rule inflow disable address')
+                : translate('Disabled'),
+          }),
+          titleIcon: 'eds-abnormal-orders',
+        },
         {
           ...createDetailApplyItemRow('text', {
             key: 'auto-rule-risk-rating-criteria',
@@ -287,8 +330,16 @@ export function buildRiskControlAutoRuleDetailSections(
           }),
           titleIcon: 'eds-triangle-flag',
         },
-        {
-          ...createDetailApplyItemRow('initiated-by', {
+      );
+      appendAutoRuleRiskAlertRecipientItems(detail, translate, inflowItems);
+      const hasAlertRecipientRows = inflowItems.some(
+        (item) =>
+          item.key === AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY
+          || String(item.key ?? '').startsWith('auto-rule-alert-recipient'),
+      );
+      if (!hasAlertRecipientRows && detail.alertRecipientName?.trim()) {
+        inflowItems.push({
+          ...createDetailPersonRowWithoutDevice({
             key: AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY,
             title: translate('Risk Alert Recipient'),
             value: detail.alertRecipientName,
@@ -296,8 +347,8 @@ export function buildRiskControlAutoRuleDetailSections(
             valueSecondary: detail.alertRecipientEmailMasked,
           }),
           titleIcon: 'eds-user-notification',
-        },
-      );
+        });
+      }
       return inflowItems;
     })();
 

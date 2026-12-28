@@ -1,3 +1,4 @@
+import { AUTO_RULE_INFLOW_WALLET_PICKER_LABELS } from '@/scenes/risk-control/auto-rule/riskControlAutoRuleInflowWalletOptions';
 import { EG_DATA_LIST_DEFAULT_ROW_COUNT } from '@/scenes/shared/egDataListMockData';
 import { EG_DATA_GRID_DEFAULT_ROW_COUNT } from '@/scenes/shared/egDataListRowCounts';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
@@ -16,6 +17,8 @@ export type WebhookConfigRecord = {
   id: string;
   name: string;
   eventKey: 'Dangerous transaction';
+  /** Wallet 下拉 catalog label（与顶栏 wallet-picker 同源）。 */
+  walletCatalogLabel: string;
   creatorName: string;
   creatorEmail: string;
   createdAt: string;
@@ -118,10 +121,16 @@ export function buildInitialWebhookConfigs(): WebhookConfigRecord[] {
     const minute = 22 + (index % 38);
     const enabled = index === 0 || index === 2;
 
+    const walletCatalogLabel =
+      AUTO_RULE_INFLOW_WALLET_PICKER_LABELS[
+        index % AUTO_RULE_INFLOW_WALLET_PICKER_LABELS.length
+      ] ?? AUTO_RULE_INFLOW_WALLET_PICKER_LABELS[0]!;
+
     return {
       id: buildWebhookId(index),
       name: index < 3 ? name : `${name} ${index + 1}`,
       eventKey: 'Dangerous transaction',
+      walletCatalogLabel,
       creatorName: creator.name,
       creatorEmail: maskDisplayEmail(creator.email),
       createdAt: padRecordTime(Math.max(1, day), Math.max(0, hour), minute % 60, index % 60),

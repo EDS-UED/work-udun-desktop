@@ -446,6 +446,9 @@ export type RiskControlAutoRuleDetailRecord = {
   riskAlertEmailTeamMemberIds?: string[];
   riskAlertOtherEmails?: string[];
   exceptionHandlerMemberIds?: string[];
+  /** 收款规则 · 地址类型（API / 商户）多选。 */
+  inflowAddressTypeIds?: string[];
+  inflowDisableAddressOnRisk?: boolean;
 };
 
 export type PaymentEngineSettlementRecordDetail = {
@@ -656,6 +659,7 @@ export type PaymentEngineRecordColumnKey =
   | 'amlRiskScore'
   | 'autoRuleWaasProject'
   | 'autoRuleServiceProvider'
+  | 'autoRuleProviderScope'
   | 'autoRuleActions'
   | 'webhookNameId'
   | 'webhookNameEvent'
@@ -667,6 +671,7 @@ export type PaymentEngineRecordColumnKey =
   | 'webhookConfigActions'
   | 'webhookPushName'
   | 'webhookPushEvent'
+  | 'webhookPushMethod'
   | 'webhookPushTime'
   | 'webhookPushStatus'
   | 'webhookPushActions'

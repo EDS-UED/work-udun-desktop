@@ -15,13 +15,20 @@ import {
   type CurrencyRowPreset,
 } from '@/scenes/tasks/list-field/tasksListFieldCurrencyRowPresets';
 import type { DetailAmlSearchResultVariant } from '@/scenes/tasks/shared/detailAmlSearchResult';
-import { buildTaskCollaborationNumber } from '@/scenes/tasks/shared/buildDetailProgressFields';
 import { seedAutoRuleRowsIfNeeded } from './auto-rule/riskControlAutoRuleStore';
+import { buildRiskControlAutoRuleSeedDetailRecord } from './riskControlAutoRuleDetailData';
+import { resolveAutoRuleSeedCurrencyConditions } from './riskControlCurrencyConditionDemoData';
+import { resolveAutoRuleSeedWaasProjectLabel } from './auto-rule/riskControlAutoRuleInflowWaasScope';
 import { resolveDemoAmlEntityTags } from './riskControlAmlEntityTagMock';
 import { resolveAmlQueryCanonicalNetworkLabel } from './riskControlAmlQueryOptions';
 import { resolveDemoRequesterEmailMasked } from './riskControlAmlQueryRecordDetailData';
 import { resolveRiskControlDemoPolicyName } from './riskControlDemoPolicyNames';
 import { resolveRiskControlRecordMenuItem } from './riskControlMenuData';
+import {
+  RISK_CONTROL_LOG_OPERATOR_SHOWCASE,
+  resolveRiskControlLogOperatorShowcaseName,
+} from './riskControlLogOperatorShowcase';
+import { hydrateAutoRuleRowListPresentation } from './auto-rule/riskControlAutoRuleListPresentation';
 import { AML_CHAINALYSIS_UI_ENABLED } from './riskControlAmlChainalysisUiVisibility';
 import { buildRiskControlWhitelistRows } from './riskControlWhitelistMockData';
 import {
@@ -76,17 +83,6 @@ const AUTO_RULE_PROVIDER_SHOWCASE = [
 
 /** 仅第 3 条（index 2）启用，其余停用。 */
 const AUTO_RULE_ENABLED_SHOWCASE = [false, false, true, false, false, false, false, false] as const;
-
-const LOG_OPERATOR_SHOWCASE = [
-  'Gavin Wood',
-  'Gokal',
-  'McCaleb',
-  'Kwon',
-  'Hoskinson Enterprise',
-  'Buterin',
-  'Lubin',
-  'Testing for Member Name Overflow',
-] as const;
 
 const LOG_OPERATOR_POOL = [
   'Satoshi',
@@ -254,7 +250,7 @@ function buildPolicySettingsRow(rowIndex: number): PaymentEngineRecordRow {
     ruleEnabled: rowIndex < POLICY_ENABLED_SHOWCASE.length
       ? POLICY_ENABLED_SHOWCASE[rowIndex]
       : rowIndex % 5 !== 1,
-    logOperatorName: LOG_OPERATOR_SHOWCASE[rowIndex % LOG_OPERATOR_SHOWCASE.length],
+    logOperatorName: resolveRiskControlLogOperatorShowcaseName(rowIndex),
   };
 }
 
@@ -271,7 +267,7 @@ function resolveAutoRuleScopeKey(): string {
 }
 
 function resolveAutoRuleScopeLabel(rowIndex: number): string {
-  return AUTO_RULE_WAAS_PROJECT_SHOWCASE[rowIndex % AUTO_RULE_WAAS_PROJECT_SHOWCASE.length];
+  return resolveAutoRuleSeedWaasProjectLabel(rowIndex);
 }
 
 function resolveAutoRuleRiskRatingThresholdMock(
@@ -286,13 +282,36 @@ function resolveAutoRuleRiskRatingThresholdMock(
   return '0.1';
 }
 
+function buildAutoRuleSeedDetailSnapshot(
+  row: PaymentEngineRecordRow,
+  rowIndex: number,
+) {
+  const snapshot = buildRiskControlAutoRuleSeedDetailRecord(row);
+  snapshot.riskAlertRecipientKeys = ['In-app notification'];
+  snapshot.riskAlertInAppRecipientIds = ['ed-stark'];
+
+  if (rowIndex % 3 === 1) {
+    snapshot.inflowAddressTypeIds = ['api-address'];
+    snapshot.inflowDisableAddressOnRisk = true;
+  } else if (rowIndex % 3 === 2) {
+    snapshot.inflowAddressTypeIds = ['merchant-address'];
+    snapshot.inflowDisableAddressOnRisk = false;
+  }
+
+  const currencySeed = resolveAutoRuleSeedCurrencyConditions(rowIndex);
+  snapshot.currencyConditions = currencySeed.currencyConditions.map((entry) => ({ ...entry }));
+  snapshot.hiddenCurrencyConditionCount = currencySeed.hiddenCurrencyConditionCount;
+
+  return snapshot;
+}
+
 function buildAutoRulesRow(rowIndex: number): PaymentEngineRecordRow {
   const ruleNumber = buildPolicyNumber(rowIndex);
   const direction = resolveAutoRuleDirection();
   const scopeKey = resolveAutoRuleScopeKey();
   const serviceProvider = resolveDemoAutoRuleServiceProvider(rowIndex);
 
-  return {
+  const row: PaymentEngineRecordRow = {
     id: ruleNumber,
     merchantOrderId: ruleNumber,
     status: 'success',
@@ -315,6 +334,12 @@ function buildAutoRulesRow(rowIndex: number): PaymentEngineRecordRow {
       ? AUTO_RULE_ENABLED_SHOWCASE[rowIndex]
       : false,
   };
+
+  const withSnapshot: PaymentEngineRecordRow = {
+    ...row,
+    autoRuleDetailSnapshot: buildAutoRuleSeedDetailSnapshot(row, rowIndex),
+  };
+  return hydrateAutoRuleRowListPresentation(withSnapshot, rowIndex);
 }
 
 function buildAutomationRow(rowIndex: number): PaymentEngineRecordRow {
@@ -335,7 +360,7 @@ function buildAutomationRow(rowIndex: number): PaymentEngineRecordRow {
     ruleEnabled: rowIndex < AUTOMATION_ENABLED_SHOWCASE.length
       ? AUTOMATION_ENABLED_SHOWCASE[rowIndex]
       : rowIndex % 5 !== 1,
-    logOperatorName: LOG_OPERATOR_SHOWCASE[rowIndex % LOG_OPERATOR_SHOWCASE.length],
+    logOperatorName: resolveRiskControlLogOperatorShowcaseName(rowIndex),
   };
 }
 
@@ -355,8 +380,8 @@ function resolveDemoLogOperatorName(rowIndex: number): string {
   if (isRiskControlLogTriggeredAction(actionKey)) {
     return RISK_CONTROL_LOG_TRIGGER_MEMBER.name;
   }
-  if (rowIndex < LOG_OPERATOR_SHOWCASE.length) {
-    return LOG_OPERATOR_SHOWCASE[rowIndex]!;
+  if (rowIndex < RISK_CONTROL_LOG_OPERATOR_SHOWCASE.length) {
+    return RISK_CONTROL_LOG_OPERATOR_SHOWCASE[rowIndex]!;
   }
   const index = Math.floor(seededFraction(rowIndex, 73) * LOG_OPERATOR_POOL.length);
   return LOG_OPERATOR_POOL[index] ?? LOG_OPERATOR_POOL[0];
@@ -496,13 +521,6 @@ function resolveAmlQuerySeedCurrencyPreset(rowIndex: number): CurrencyRowPreset 
 const AML_QUERY_SUSPICIOUS_ROW_INDEX = 1;
 const AML_QUERY_EXCEPTION_ROW_INDEX = 2;
 const AML_QUERY_FAILED_ROW_INDEX = 3;
-/** 1-based 第 5、6 条为自动查询（0-based rowIndex 4、5）；其余种子行为手动。 */
-const AML_QUERY_AUTOMATIC_DEMO_ROW_INDEXES = new Set([4, 5]);
-
-function isAmlQueryAutomaticDemoRow(rowIndex: number): boolean {
-  return AML_QUERY_AUTOMATIC_DEMO_ROW_INDEXES.has(rowIndex);
-}
-
 function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
   const id = buildAmlRecordId(rowIndex);
   const preset = resolveAmlQuerySeedCurrencyPreset(rowIndex);
@@ -514,7 +532,6 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
   const isException = rowIndex === AML_QUERY_EXCEPTION_ROW_INDEX;
   const isSuspiciousShowcase = rowIndex === AML_QUERY_SUSPICIOUS_ROW_INDEX;
   const isDangerShowcase = rowIndex === 0;
-  const isAutomaticQuery = isAmlQueryAutomaticDemoRow(rowIndex);
   const risk = isFailed
     ? { labelKey: 'NA', customStyle: 'aml-safe' as const, score: 'NA' }
     : isException
@@ -524,8 +541,7 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
         : isDangerShowcase
           ? { labelKey: 'Danger', customStyle: 'aml-danger' as const, score: '10' }
           : AML_RISK_COMPLETED;
-  const manualRequesterName = resolveDemoAmlRequesterName(rowIndex);
-  const requesterName = isAutomaticQuery ? 'API' : manualRequesterName;
+  const requesterName = resolveDemoAmlRequesterName(rowIndex);
   const serviceProvider = resolveDemoAmlServiceProvider(rowIndex);
 
   return {
@@ -539,19 +555,16 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
     receivedSymbol: 'USDT',
     amlTargetValue: resolveDemoAmlTargetValue(rowIndex),
     amlNetworkLabel,
-    amlTriggerModeKey: isAutomaticQuery ? 'Automatic' : 'Manual',
+    amlTriggerModeKey: 'Manual',
     amlRequesterName: requesterName,
-    amlRequesterAvatarName: isAutomaticQuery ? undefined : manualRequesterName,
-    amlRequesterEmailMasked: isAutomaticQuery
-      ? undefined
-      : resolveDemoRequesterEmailMasked(rowIndex),
+    amlRequesterAvatarName: requesterName,
+    amlRequesterEmailMasked: resolveDemoRequesterEmailMasked(rowIndex),
     amlServiceProvider: serviceProvider,
     amlRiskLabelKey: risk.labelKey,
     amlRiskCustomStyle: risk.customStyle,
     amlRiskScore: resolveDemoAmlRiskScoreForProvider(serviceProvider, risk),
     amlWaasProject: AML_WAAS_PROJECT_SHOWCASE[rowIndex % AML_WAAS_PROJECT_SHOWCASE.length],
-    amlCollaborationNumber:
-      isAutomaticQuery ? buildTaskCollaborationNumber(rowIndex) : undefined,
+    amlCollaborationNumber: undefined,
     amlQueryObjectKey: AML_QUERY_OBJECT_KEYS[rowIndex % AML_QUERY_OBJECT_KEYS.length],
     amlCurrencySymbol: preset.symbol,
     amlCurrencyCryptoName: preset.cryptoName,
@@ -559,7 +572,7 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
     amlQueryFailed: isFailed,
     amlQueryException: isException,
     amlQueryExceptionKind: isException ? 'designated-handler' : undefined,
-    amlOutflowAutoQuery: isAutomaticQuery,
+    amlOutflowAutoQuery: false,
     amlTriggeredRuleName: resolveRiskControlDemoPolicyName(rowIndex),
     amlQueryTimeDisplay: undefined,
     amlBelongingEntity: isFailed

@@ -2,7 +2,10 @@ import type {
   PaymentEngineRecordRow,
   RiskControlAutoRuleDetailRecord,
 } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
-import { mergeRiskControlCurrencyConditions } from './riskControlCurrencyConditionDemoData';
+import {
+  mergeRiskControlCurrencyConditions,
+  resolveAutoRuleSeedCurrencyConditions,
+} from './riskControlCurrencyConditionDemoData';
 import { findAutoRuleRowById } from './auto-rule/riskControlAutoRuleStore';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
 import {
@@ -17,6 +20,7 @@ import {
   INFLOW_TRIGGER_TYPE_OPTIONS,
   isInflowTriggerTypeKey,
 } from './auto-rule/riskControlAutoRuleInflowTriggerOptions';
+import { INFLOW_ADDRESS_TYPE_OPTIONS } from './auto-rule/riskControlAutoRuleInflowAddressTypeOptions';
 
 const UDUN_AUTO_RULE_INFLOW_SCOPE_KEY =
   INFLOW_TRIGGER_TYPE_OPTIONS[0]?.titleKey ?? 'Screen inflow funds';
@@ -49,8 +53,17 @@ export function formatAutoRuleRiskRatingCriteria(
   );
 }
 
-function buildSeedAutoRuleDetailRecord(row: PaymentEngineRecordRow): RiskControlAutoRuleDetailRecord {
-  const creator = AUTO_RULE_TEAM_MEMBER_OPTIONS[0];
+export function buildRiskControlAutoRuleSeedDetailRecord(
+  row: PaymentEngineRecordRow,
+): RiskControlAutoRuleDetailRecord {
+  const showcaseIndex = AUTO_RULE_TEAM_MEMBER_OPTIONS.findIndex(
+    (member) => member.name === row.logOperatorName?.trim(),
+  );
+  const creator =
+  showcaseIndex >= 0
+    ? AUTO_RULE_TEAM_MEMBER_OPTIONS[showcaseIndex]!
+    : AUTO_RULE_TEAM_MEMBER_OPTIONS[0];
+  const creatorName = row.logOperatorName?.trim() || creator.name;
   const inflowAlertMember = autoRuleTeamMemberById('ed-stark');
   const scopeKey = row.autoRuleScopeKey?.trim() ?? '';
   const withdrawalTypeKey = isInflowTriggerTypeKey(scopeKey)
@@ -58,12 +71,12 @@ function buildSeedAutoRuleDetailRecord(row: PaymentEngineRecordRow): RiskControl
     : UDUN_AUTO_RULE_INFLOW_SCOPE_KEY;
 
   return {
-    creatorName: creator.name,
+    creatorName,
     creatorAvatarName: creator.avatarName,
     creatorEmailMasked: creator.emailMasked,
     createdAt: row.createdAt,
     recordNumber: row.ruleNumber?.trim() || 'AML2026102100001',
-    waasProject: row.autoRuleWaasProject?.trim() || 'Doris Stodio',
+    waasProject: row.autoRuleWaasProject?.trim() || 'Pixel Studio Pr.',
     serviceProvider: row.autoRuleServiceProvider?.trim() || 'Elliptic',
     currencyConditions: [],
     hiddenCurrencyConditionCount: 0,
@@ -85,6 +98,8 @@ function buildSeedAutoRuleDetailRecord(row: PaymentEngineRecordRow): RiskControl
     riskAlertEmailTeamMemberIds: [],
     riskAlertOtherEmails: [],
     exceptionHandlerMemberIds: undefined,
+    inflowAddressTypeIds: INFLOW_ADDRESS_TYPE_OPTIONS.map((option) => option.id),
+    inflowDisableAddressOnRisk: false,
   };
 }
 
@@ -95,6 +110,44 @@ export function resolveRiskControlAutoRuleAllCurrencyConditions(
     return detail.currencyConditions;
   }
   return mergeRiskControlCurrencyConditions(detail.currencyConditions);
+}
+
+function deriveAutoRuleSeedIndex(row: PaymentEngineRecordRow): number {
+  const tail = row.ruleNumber?.match(/(\d+)$/)?.[1] ?? row.id.match(/(\d+)$/)?.[1];
+  if (!tail) return 0;
+  return Number(tail.slice(-3)) % 8;
+}
+
+function withDefaultAutoRuleCurrencyIfMissing(
+  detail: RiskControlAutoRuleDetailRecord,
+  row: PaymentEngineRecordRow,
+): RiskControlAutoRuleDetailRecord {
+  if (detail.currencyConditions.length > 0) return detail;
+  const seed = resolveAutoRuleSeedCurrencyConditions(deriveAutoRuleSeedIndex(row));
+  return {
+    ...detail,
+    currencyConditions: seed.currencyConditions.map((entry) => ({ ...entry })),
+    hiddenCurrencyConditionCount: seed.hiddenCurrencyConditionCount,
+  };
+}
+
+export function ensureAutoRuleRowSnapshotCurrency(
+  row: PaymentEngineRecordRow,
+  rowIndex: number,
+): PaymentEngineRecordRow {
+  const snapshot = row.autoRuleDetailSnapshot;
+  if (!snapshot?.currencyConditions?.length) {
+    const seed = resolveAutoRuleSeedCurrencyConditions(rowIndex);
+    return {
+      ...row,
+      autoRuleDetailSnapshot: {
+        ...(snapshot ?? buildRiskControlAutoRuleSeedDetailRecord(row)),
+        currencyConditions: seed.currencyConditions.map((entry) => ({ ...entry })),
+        hiddenCurrencyConditionCount: seed.hiddenCurrencyConditionCount,
+      },
+    };
+  }
+  return row;
 }
 
 function normalizeUdunAutoRuleDetailForPresentation(
@@ -109,7 +162,10 @@ function normalizeUdunAutoRuleDetailForPresentation(
   if (detail.direction === 'inflow' && withdrawalTypeKey === detail.withdrawalTypeKey) {
     return { ...detail, waasProject, withdrawalTypeKey, scopeLabel: withdrawalTypeKey };
   }
-  const inflowSeed = buildSeedAutoRuleDetailRecord({ ...row, autoRuleDirection: 'inflow' });
+  const inflowSeed = buildRiskControlAutoRuleSeedDetailRecord({
+    ...row,
+    autoRuleDirection: 'inflow',
+  });
   return {
     ...inflowSeed,
     ...detail,
@@ -139,8 +195,11 @@ export function resolveRiskControlAutoRuleRecordDetail(
 ): RiskControlAutoRuleDetailRecord {
   const detail = row.autoRuleDetailSnapshot
     ? { ...row.autoRuleDetailSnapshot }
-    : buildSeedAutoRuleDetailRecord(row);
-  return normalizeUdunAutoRuleDetailForPresentation(detail, row);
+    : buildRiskControlAutoRuleSeedDetailRecord(row);
+  return withDefaultAutoRuleCurrencyIfMissing(
+    normalizeUdunAutoRuleDetailForPresentation(detail, row),
+    row,
+  );
 }
 
 export function enrichRiskControlAutoRuleRecordForDetail(

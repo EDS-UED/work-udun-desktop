@@ -4,21 +4,43 @@ import {
   type DetailSectionData,
 } from '@eds/desktop-components';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { resolveCryptoNameFromSymbol } from '@/scenes/tasks/list-field/listFieldCryptoResolve';
+import { resolveRiskControlAmlAuditLogDetail } from './riskControlAmlAuditLogDetailData';
 import { resolveRiskControlAmlQueryRecordDetail } from './riskControlAmlQueryRecordDetailData';
 
-export const AML_QUERY_DETAIL_ADDRESS_ITEM_KEY = 'aml-query-detail-address';
-export const AML_QUERY_DETAIL_REQUESTER_ITEM_KEY = 'aml-query-detail-requester';
-export const AML_QUERY_DETAIL_NETWORK_ITEM_KEY = 'aml-query-detail-network';
-export const AML_QUERY_DETAIL_COLLABORATION_ITEM_KEY = 'aml-query-detail-collaboration';
-export const AML_QUERY_DETAIL_SENDER_ITEM_KEY = 'aml-query-detail-sender';
-export const AML_QUERY_DETAIL_AMOUNT_ITEM_KEY = 'aml-query-detail-amount';
-export const AML_QUERY_DETAIL_CONTROL_MEASURE_ITEM_KEY = 'aml-query-detail-control-measure';
-export const AML_QUERY_DETAIL_SERVICE_PROVIDER_ITEM_KEY = 'aml-query-detail-service-provider';
+const AML_AUDIT_AMOUNT_CRYPTO_ICON_FALLBACK = 'eds-usdt-tether usd';
 
 export type RiskControlAmlRecordDetailTabKind =
   | 'queryResult'
   | 'riskTrace'
   | 'queryDetail';
+
+export const AML_AUDIT_RISK_HANDLING_MODULE_SECTION_KEYS = {
+  root: 'aml-audit-risk-handling',
+  addressDisable: 'aml-audit-risk-handling-address-disable',
+  webhook: 'aml-audit-risk-handling-webhook',
+  alert: 'aml-audit-risk-handling-alert',
+} as const;
+
+const AML_AUDIT_RISK_HANDLING_SUBHEADING_ITEM_KEYS = {
+  addressDisable: 'aml-audit-risk-handling-subheading-address-disable',
+  webhook: 'aml-audit-risk-handling-subheading-webhook',
+  alert: 'aml-audit-risk-handling-subheading-alert',
+} as const;
+
+function buildAmlAuditRiskHandlingSubheadingItem(
+  key: string,
+  title: string,
+): DetailItemData {
+  return {
+    ...createDetailApplyItemRow('text', {
+      key,
+      title,
+      value: '',
+    }),
+    showTitleIcon: false,
+  };
+}
 
 export const RISK_CONTROL_AML_RECORD_DETAIL_TAB_KINDS: readonly RiskControlAmlRecordDetailTabKind[] = [
   'queryResult',
@@ -27,12 +49,9 @@ export const RISK_CONTROL_AML_RECORD_DETAIL_TAB_KINDS: readonly RiskControlAmlRe
 ];
 
 export function resolveRiskControlAmlRecordDetailTabKinds(
-  row?: PaymentEngineRecordRow,
+  _row?: PaymentEngineRecordRow,
 ): RiskControlAmlRecordDetailTabKind[] {
-  if (row?.amlQueryException) {
-    return RISK_CONTROL_AML_RECORD_DETAIL_TAB_KINDS.filter((kind) => kind !== 'riskTrace');
-  }
-  return [...RISK_CONTROL_AML_RECORD_DETAIL_TAB_KINDS];
+  return RISK_CONTROL_AML_RECORD_DETAIL_TAB_KINDS.filter((kind) => kind !== 'riskTrace');
 }
 
 export function resolveRiskControlAmlRecordDetailTabLabels(
@@ -46,70 +65,42 @@ export function resolveRiskControlAmlRecordDetailTabLabels(
   });
 }
 
-function buildReviewLogTabItems(
-  row: PaymentEngineRecordRow,
-  translate: (key: string) => string,
-): DetailItemData[] {
-  const detail = resolveRiskControlAmlQueryRecordDetail(row, translate);
-  const review = detail.reviewLog;
-
-  return [
-    {
-      ...createDetailApplyItemRow('text', {
-        key: 'aml-review-risk-before',
-        title: translate('Status before Review'),
-        value: translate(review.riskLevelBeforeKey),
-      }),
-      titleIcon: 'eds-aml-warning',
-    },
-    {
-      ...createDetailApplyItemRow('text', {
-        key: 'aml-review-risk-after',
-        title: translate('Status After Review'),
-        value: translate(review.riskLevelAfterKey),
-      }),
-      titleIcon: 'eds-aml-warning',
-    },
-    {
-      ...createDetailApplyItemRow('initiated-by', {
-        key: 'aml-review-reviewer',
-        title: translate('AML reviewer'),
-        value: review.reviewerName,
-        valueSymbolAvatarName: review.reviewerAvatarName,
-      }),
-      titleIcon: 'eds-user-pointer',
-    },
-    createDetailApplyItemRow('time', {
-      key: 'aml-review-time',
-      title: translate('AML review time'),
-      value: review.reviewedAt,
-    }),
-    {
-      ...createDetailApplyItemRow('text', {
-        key: 'aml-review-remark',
-        title: translate('Note'),
-        value: review.remark,
-      }),
-      titleIcon: 'eds-text-note',
-    },
-  ];
+function resolveAmlReviewRiskLabelTagStatus(
+  labelKey: string,
+): 'danger' | 'warning' | 'success' | 'ready' | 'invalid' {
+  if (labelKey === 'Danger') return 'danger';
+  if (labelKey === 'Suspicious' || labelKey === 'AML Exception') return 'warning';
+  if (labelKey === 'NA') return 'invalid';
+  return 'success';
 }
 
-function buildAmlQueryServiceProviderItem(
-  detail: ReturnType<typeof resolveRiskControlAmlQueryRecordDetail>,
+function createAmlAuditPersonRow(
+  overrides: Parameters<typeof createDetailApplyItemRow>[1],
+  titleIcon?: string,
+): DetailItemData {
+  return {
+    ...createDetailApplyItemRow('initiated-by', overrides),
+    valueDeviceInfo: undefined,
+    ...(titleIcon ? { titleIcon } : {}),
+  };
+}
+
+function buildAmlAuditServiceProviderItem(
+  serviceProvider: string,
   translate: (key: string) => string,
+  itemKey: string,
 ): DetailItemData {
   return {
     ...createDetailApplyItemRow('text', {
-      key: AML_QUERY_DETAIL_SERVICE_PROVIDER_ITEM_KEY,
-      title: translate('Service Provider'),
-      value: detail.serviceProvider,
+      key: itemKey,
+      title: translate('Auto rule detail service provider'),
+      value: serviceProvider,
     }),
     titleIcon: 'eds-circle-pentagram',
   };
 }
 
-function buildAmlQueryAddressApplyItem(
+function buildAmlAuditAddressApplyItem(
   variant: 'receiver' | 'sender',
   options: {
     key: string;
@@ -136,149 +127,301 @@ function buildAmlQueryAddressApplyItem(
   };
 }
 
-function resolveControlMeasureLabel(
+function buildAmlAuditQueryResultRiskRatingItem(
   detail: ReturnType<typeof resolveRiskControlAmlQueryRecordDetail>,
   translate: (key: string) => string,
-): string {
-  if (detail.controlMeasureKey === 'none') return '--';
-  if (detail.controlMeasureKey === 'rejected') return translate('Rejected');
-  return translate('Alerted');
-}
-
-function buildAmlQueryRequesterItem(
-  detail: ReturnType<typeof resolveRiskControlAmlQueryRecordDetail>,
-  translate: (key: string) => string,
-  isOutflowAuto: boolean,
 ): DetailItemData {
-  if (isOutflowAuto) {
+  const label = translate(detail.riskLabelKey);
+  if (detail.riskLabelKey === 'NA') {
     return {
       ...createDetailApplyItemRow('text', {
-        key: AML_QUERY_DETAIL_REQUESTER_ITEM_KEY,
-        title: translate('Query Initiator'),
-        value: detail.requesterName,
+        key: 'aml-audit-query-result-risk-rating',
+        title: translate('Risk Rating'),
+        value: label,
       }),
-      titleIcon: 'eds-user-searches',
+      titleIcon: 'eds-industry-innovation',
     };
   }
-  return createDetailApplyItemRow('initiated-by', {
-    key: AML_QUERY_DETAIL_REQUESTER_ITEM_KEY,
-    title: translate('Query Initiator'),
-    value: detail.requesterName,
-    valueSymbolAvatarName: detail.requesterAvatarName,
-    valueSecondary: detail.requesterEmailMasked,
-  });
+
+  return {
+    ...createDetailApplyItemRow('status', {
+      key: 'aml-audit-query-result-risk-rating',
+      title: translate('Risk Rating'),
+      tag: label,
+      value: '',
+    }),
+    tagFamily: 'status',
+    tagStatus: resolveAmlReviewRiskLabelTagStatus(detail.riskLabelKey),
+    valueTagOnly: true,
+    titleIcon: 'eds-industry-innovation',
+  };
 }
 
-function buildQueryDetailTabItems(
+function buildAmlAuditQueryResultRiskScoreItem(
+  detail: ReturnType<typeof resolveRiskControlAmlQueryRecordDetail>,
+  translate: (key: string) => string,
+): DetailItemData {
+  const scoreSuffix = detail.showProviderRiskRatingDenominator
+    ? ` / ${detail.riskScoreMax}.0`
+    : '';
+  const value = `${detail.riskScoreNumerator}${scoreSuffix}`.trim() || '--';
+
+  return {
+    ...createDetailApplyItemRow('text', {
+      key: 'aml-audit-query-result-risk-score',
+      title: translate('Score'),
+      value,
+    }),
+    titleIcon: 'eds-pentagram',
+  };
+}
+
+function buildAmlAuditExecutionResultItem(
+  detail: ReturnType<typeof resolveRiskControlAmlQueryRecordDetail>,
+  translate: (key: string) => string,
+): DetailItemData {
+  const failed = detail.isQueryFailed;
+  return {
+    ...createDetailApplyItemRow('status', {
+      key: 'aml-audit-execution-result',
+      title: translate('AML audit execution result title'),
+      tag: failed ? translate('Failed') : translate('Success'),
+      value: '',
+    }),
+    tagFamily: 'status',
+    tagStatus: failed ? 'danger' : 'success',
+    valueTagOnly: true,
+    titleIcon: 'eds-launch',
+  };
+}
+
+function buildAmlAuditLogDetailSections(
   row: PaymentEngineRecordRow,
   translate: (key: string) => string,
-): DetailItemData[] {
+): DetailSectionData[] {
   const detail = resolveRiskControlAmlQueryRecordDetail(row, translate);
-  const isOutflowAuto = detail.isOutflowAutoQuery || detail.isQueryException;
+  const audit = resolveRiskControlAmlAuditLogDetail(row, detail, translate);
+  const amountValue = `${detail.transactionAmount} ${detail.transactionSymbol}`.trim();
+  const amountCryptoIcon =
+    resolveCryptoNameFromSymbol(detail.transactionSymbol)
+    ?? AML_AUDIT_AMOUNT_CRYPTO_ICON_FALLBACK;
 
-  if (isOutflowAuto) {
-    return [
-      buildAmlQueryRequesterItem(detail, translate, true),
-      buildAmlQueryServiceProviderItem(detail, translate),
-      {
-        ...createDetailApplyItemRow('brand-number', {
-          key: AML_QUERY_DETAIL_COLLABORATION_ITEM_KEY,
-          title: translate('Collaboration number'),
-          value: detail.collaborationNumber,
-        }),
-        titleIcon: 'eds-steps-number',
-      },
-      buildAmlQueryAddressApplyItem('receiver', {
-        key: AML_QUERY_DETAIL_ADDRESS_ITEM_KEY,
-        title: translate('Receiver address'),
-        value: detail.targetValue,
-        networkLabel: detail.networkLabel,
+  const transactionItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-transaction-time',
+      title: translate('Time'),
+      value: audit.eventTime,
+    }),
+    {
+      ...createDetailApplyItemRow('amount', {
+        key: 'aml-audit-transaction-amount',
+        title: translate('Amount'),
+        value: amountValue,
+        tag: detail.networkLabel,
       }),
-      buildAmlQueryAddressApplyItem('sender', {
-        key: AML_QUERY_DETAIL_SENDER_ITEM_KEY,
-        title: translate('Sender address'),
-        value: detail.senderAddress,
-        networkLabel: detail.networkLabel,
-      }),
-      createDetailApplyItemRow('amount', {
-        key: AML_QUERY_DETAIL_AMOUNT_ITEM_KEY,
-        title: translate('Transaction application amount'),
-        value: `${detail.transactionAmount} ${detail.transactionSymbol}`,
-      }),
-      {
-        ...createDetailApplyItemRow('text', {
-          key: AML_QUERY_DETAIL_NETWORK_ITEM_KEY,
-          title: translate('Query Network'),
-          value: detail.networkLabel,
-          valueSymbolCrypto: detail.networkCryptoName,
-          valueIcon: detail.networkCryptoName,
-        }),
-        titleIcon: 'eds-blockchain',
-        showValueSymbol: true,
-        valueSymbolKind: 'crypto',
-      },
-      createDetailApplyItemRow('time', {
-        key: 'aml-query-detail-time',
-        title: translate('Query Time'),
-        value: detail.queryTime,
-      }),
-      {
-        ...createDetailApplyItemRow('text', {
-          key: AML_QUERY_DETAIL_CONTROL_MEASURE_ITEM_KEY,
-          title: translate('Risk control measure'),
-          value: resolveControlMeasureLabel(detail, translate),
-        }),
-        titleIcon: 'eds-aml-warning',
-      },
-    ];
-  }
-
-  return [
-    buildAmlQueryAddressApplyItem('receiver', {
-      key: AML_QUERY_DETAIL_ADDRESS_ITEM_KEY,
-      title: translate('Address'),
+      showValueSymbol: true,
+      valueSymbolKind: 'crypto',
+      valueIcon: amountCryptoIcon,
+      valueSymbolCrypto: amountCryptoIcon,
+    },
+    createDetailApplyItemRow('type', {
+      key: 'aml-audit-transaction-type',
+      title: translate('Transaction Type'),
+      value: translate(audit.transactionTypeKey),
+    }),
+    buildAmlAuditAddressApplyItem('sender', {
+      key: 'aml-audit-transaction-sender',
+      title: translate('Sender'),
+      value: detail.senderAddress,
+      networkLabel: detail.networkLabel,
+    }),
+    buildAmlAuditAddressApplyItem('receiver', {
+      key: 'aml-audit-transaction-receiver',
+      title: translate('Receiver'),
       value: detail.targetValue,
       networkLabel: detail.networkLabel,
     }),
-    {
-      ...createDetailApplyItemRow('text', {
-        key: AML_QUERY_DETAIL_NETWORK_ITEM_KEY,
-        title: translate('Query Network'),
-        value: detail.networkLabel,
-        valueSymbolCrypto: detail.networkCryptoName,
-        valueIcon: detail.networkCryptoName,
-      }),
-      titleIcon: 'eds-blockchain',
-      showValueSymbol: true,
-      valueSymbolKind: 'crypto',
-    },
-    buildAmlQueryRequesterItem(detail, translate, false),
-    buildAmlQueryServiceProviderItem(detail, translate),
-    {
-      ...createDetailApplyItemRow('text', {
-        key: 'aml-query-detail-object',
-        title: translate('Query Object'),
-        value: translate(detail.queryObjectKey),
-      }),
-      titleIcon: 'eds-text-note',
-    },
-    {
-      ...createDetailApplyItemRow('status', {
-        key: 'aml-query-detail-type',
-        title: translate('Type'),
-        tag: translate(detail.triggerModeKey),
-      }),
-      titleIcon: 'eds-business-type',
-      tagFamily: 'system',
-      tagSystemType: 'gray',
-      valueTagOnly: true,
-      value: '',
-    },
-    createDetailApplyItemRow('time', {
-      key: 'aml-query-detail-time',
-      title: translate('Query Time'),
-      value: detail.queryTime,
+    createDetailApplyItemRow('txid', {
+      key: 'aml-audit-transaction-hash',
+      title: translate('Transaction hash'),
+      value: audit.txHash,
     }),
+  ];
+
+  const triggerItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-trigger-time',
+      title: translate('Time'),
+      value: audit.eventTime,
+    }),
+    {
+      ...createDetailApplyItemRow('text', {
+        key: 'aml-audit-trigger-rule-name',
+        title: translate('Rule Name'),
+        value: audit.displayRuleName,
+      }),
+      titleIcon: 'eds-title',
+    },
+    {
+      ...createDetailApplyItemRow('brand-number', {
+        key: 'aml-audit-trigger-rule-number',
+        title: translate('Rule Number'),
+        value: audit.displayRuleNumber,
+      }),
+      titleIcon: 'eds-brand-numbers',
+    },
+    {
+      ...createDetailApplyItemRow('amount', {
+        key: 'aml-audit-trigger-condition',
+        title: translate('Auto rule trigger condition'),
+        value: audit.triggerConditionText,
+        tag: detail.networkLabel.trim(),
+      }),
+      titleIcon: 'eds-hierarchy',
+    },
+    buildAmlAuditServiceProviderItem(
+      detail.serviceProvider,
+      translate,
+      'aml-audit-trigger-service-provider',
+    ),
+    buildAmlAuditExecutionResultItem(detail, translate),
+  ];
+
+  const queryResultItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-query-result-time',
+      title: translate('Time'),
+      value: audit.eventTime,
+    }),
+    buildAmlAuditQueryResultRiskRatingItem(detail, translate),
+    buildAmlAuditQueryResultRiskScoreItem(detail, translate),
+  ];
+
+  const addressDisableActive =
+    audit.showRiskHandling && audit.riskHandlingMeasureKey != null;
+
+  const addressDisableItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-risk-handling-time',
+      title: translate('Time'),
+      value: addressDisableActive ? audit.eventTime : '--',
+    }),
+    addressDisableActive
+      ? buildAmlAuditAddressApplyItem('receiver', {
+          key: 'aml-audit-risk-handling-address',
+          title: translate('Address'),
+          value: audit.riskHandlingAddress,
+          networkLabel: detail.networkLabel,
+        })
+      : createDetailApplyItemRow('text', {
+          key: 'aml-audit-risk-handling-address',
+          title: translate('Address'),
+          value: '--',
+        }),
+  ];
+
+  const webhookItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-webhook-time',
+      title: translate('Time'),
+      value: audit.eventTime,
+    }),
+    {
+      ...createDetailApplyItemRow('text', {
+        key: 'aml-audit-webhook-name',
+        title: translate('Webhook Name'),
+        value: audit.webhookName,
+      }),
+      titleIcon: 'eds-title',
+    },
+    {
+      ...createDetailApplyItemRow('text', {
+        key: 'aml-audit-webhook-event',
+        title: translate('AML audit notification event title'),
+        value: translate(audit.webhookEventKey),
+      }),
+      titleIcon: 'eds-triangle-flag',
+    },
+    {
+      ...createDetailApplyItemRow('text', {
+        key: 'aml-audit-webhook-url',
+        title: translate('Endpoint URL'),
+        value: audit.webhookUrl,
+      }),
+      titleIcon: 'eds-link',
+      showValueCopy: true,
+    },
+  ];
+
+  const riskAlertItems: DetailItemData[] = [
+    createDetailApplyItemRow('time', {
+      key: 'aml-audit-risk-alert-time',
+      title: translate('Time'),
+      value: audit.eventTime,
+    }),
+    createAmlAuditPersonRow(
+      {
+        key: 'aml-audit-risk-alert-inapp',
+        title: translate('In-app notification'),
+        value: audit.alertRecipientName,
+        valueSymbolAvatarName: audit.alertRecipientAvatarName,
+        valueSecondary: audit.alertRecipientEmailMasked,
+      },
+      'eds-user-notification',
+    ),
+    createAmlAuditPersonRow(
+      {
+        key: 'aml-audit-risk-alert-email',
+        title: translate('Email notification'),
+        value: audit.alertRecipientName,
+        valueSymbolAvatarName: audit.alertRecipientAvatarName,
+        valueSecondary: audit.alertRecipientEmailMasked,
+      },
+      'eds-user-notification',
+    ),
+  ];
+
+  return [
+    {
+      key: 'aml-audit-transaction',
+      title: translate('Transaction Information'),
+      showDivider: true,
+      items: transactionItems,
+    },
+    {
+      key: 'aml-audit-trigger-query',
+      title: translate('AML audit trigger query section title'),
+      showDivider: true,
+      items: triggerItems,
+    },
+    {
+      key: 'aml-audit-query-result',
+      title: translate('AML audit query result section title'),
+      showDivider: true,
+      items: queryResultItems,
+    },
+    {
+      key: AML_AUDIT_RISK_HANDLING_MODULE_SECTION_KEYS.root,
+      title: translate('Auto rule risk handling strategy'),
+      showDivider: false,
+      items: [
+        buildAmlAuditRiskHandlingSubheadingItem(
+          AML_AUDIT_RISK_HANDLING_SUBHEADING_ITEM_KEYS.addressDisable,
+          translate('AML audit risk handling measure title'),
+        ),
+        ...addressDisableItems,
+        buildAmlAuditRiskHandlingSubheadingItem(
+          AML_AUDIT_RISK_HANDLING_SUBHEADING_ITEM_KEYS.webhook,
+          translate('AML audit webhook notification section title'),
+        ),
+        ...webhookItems,
+        buildAmlAuditRiskHandlingSubheadingItem(
+          AML_AUDIT_RISK_HANDLING_SUBHEADING_ITEM_KEYS.alert,
+          translate('AML audit risk alert notification section title'),
+        ),
+        ...riskAlertItems,
+      ],
+    },
   ];
 }
 
@@ -293,17 +436,5 @@ export function buildRiskControlAmlRecordDetailSections(
     return [];
   }
 
-  return [
-    {
-      key: 'aml-query-log',
-      title: translate('AML query log section title'),
-      showDivider: true,
-      items: buildQueryDetailTabItems(row, translate),
-    },
-    {
-      key: 'aml-review-log',
-      title: translate('AML review log section title'),
-      items: buildReviewLogTabItems(row, translate),
-    },
-  ];
+  return buildAmlAuditLogDetailSections(row, translate);
 }

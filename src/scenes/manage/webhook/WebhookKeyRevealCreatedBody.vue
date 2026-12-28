@@ -118,7 +118,7 @@ const secretToggleIcon = computed(() =>
         @click="onCopyTeam"
         @keydown="(event) => onCopyRowKeydown(event, onCopyTeam)"
       >
-        <span :class="styles.rowLabel">{{ ui('Team ID') }}</span>
+        <span :class="styles.rowLabel">{{ ui('Merchant Number') }}</span>
         <div :class="styles.valueRow">
           <div :class="styles.rowValue">
             <EgListFieldOverflowText

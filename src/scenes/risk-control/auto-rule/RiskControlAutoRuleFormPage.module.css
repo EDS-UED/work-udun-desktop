@@ -67,6 +67,36 @@
   margin-bottom: var(--spacing-2);
 }
 
+/**
+ * 触发条件 / 交易查询附属字段：品牌浅色外壳 + 白底内容区；
+ * 对齐 OptionCard embedded 选中态（绿/蓝底 + bodyPanel）。
+ */
+.scopeFieldsShell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  border: var(--stroke-xs) solid transparent;
+  background: var(--event-focus-brand-subtle);
+  box-sizing: border-box;
+}
+
+.scopeFieldsPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-5);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background: var(--box-page);
+  box-sizing: border-box;
+}
+
 .optionCardList {
   display: flex;
   flex-direction: column;
@@ -177,46 +207,6 @@
   margin-left: auto;
 }
 
-.serviceProviderFeeLine {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-1-5);
-  min-width: 0;
-}
-
-.serviceProviderFeePrimaryCluster {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  min-width: 0;
-}
-
-.serviceProviderFeeAmount {
-  composes: typography-footnote-strong from global;
-  color: var(--text-base-secondary);
-}
-
-.serviceProviderFeeSuffix {
-  composes: typography-footnote from global;
-  color: var(--text-base-secondary);
-  /* flex 子项块化后行首空格会折叠；sep 为 ` / ` 须保留金额后的空格 */
-  white-space: pre;
-}
-
-.serviceProviderFeeDivider:global(.eds-divider) {
-  align-self: center;
-  flex-shrink: 0;
-  height: var(--scale-2-5);
-  min-height: var(--scale-2-5);
-  max-height: var(--scale-2-5);
-  background: var(--stroke-base-quaternary);
-}
-
-.serviceProviderLearnMore:global(.eds-link) {
-  flex-shrink: 0;
-}
-
 .serviceProviderLogo {
   display: block;
   width: auto;
@@ -294,22 +284,11 @@
   color: var(--status-danger);
 }
 
-.formFootnote {
-  composes: typography-footnote-strong from global;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-1);
+.fieldAuxiliaryHint {
+  composes: typography-footnote from global;
   margin: 0;
   width: 100%;
   min-width: 0;
-  color: var(--status-danger);
-}
-
-.formFootnoteIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  color: var(--status-danger);
+  color: var(--text-base-secondary);
 }
 

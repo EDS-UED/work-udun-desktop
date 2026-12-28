@@ -129,7 +129,7 @@ const AML_CHAINALYSIS_COUNTERPARTY_DESTINATION_TRACE: Omit<RiskControlAmlRiskTra
   contributionPercent: '0',
 };
 
-function resolveRowIndex(row: PaymentEngineRecordRow): number {
+export function resolveRiskControlAmlQueryRowIndex(row: PaymentEngineRecordRow): number {
   const match = /^AML-(\d+)$/.exec(row.id.trim());
   if (!match) return 0;
   return Math.max(0, Number.parseInt(match[1] ?? '1', 10) - 1);
@@ -483,8 +483,17 @@ function buildDemoReviewLog(
   riskLabelKey: string,
   queryTimeDisplay: string,
 ): RiskControlAmlReviewLog {
-  const reviewerNames = ['Mia Zhang', 'Alex Chen', 'Jordan Lee'];
-  const reviewerName = reviewerNames[rowIndex % reviewerNames.length] ?? reviewerNames[0]!;
+  const reviewerNames = ['Mia Zhang', 'Alex Chen', 'Jordan Lee'] as const;
+  const reviewerEmails = [
+    'mia.zhang@udun.com',
+    'alex.chen@udun.com',
+    'jordan.lee@gmail.com',
+  ] as const;
+  const reviewerIndex = rowIndex % reviewerNames.length;
+  const reviewerName = reviewerNames[reviewerIndex] ?? reviewerNames[0]!;
+  const reviewerEmailMasked = maskDisplayEmail(
+    reviewerEmails[reviewerIndex] ?? reviewerEmails[0]!,
+  );
   const reviewedAt = resolveDemoReviewedAt(rowIndex, queryTimeDisplay);
 
   let riskLevelAfterKey = 'Safe';
@@ -518,6 +527,7 @@ function buildDemoReviewLog(
     riskLevelAfterKey,
     reviewerName,
     reviewerAvatarName: reviewerName,
+    reviewerEmailMasked,
     reviewedAt,
     remark,
   };
@@ -547,14 +557,14 @@ function resolveControlMeasureKey(
 }
 
 function rowIndexIsEven(row: PaymentEngineRecordRow): boolean {
-  return resolveRowIndex(row) % 2 === 0;
+  return resolveRiskControlAmlQueryRowIndex(row) % 2 === 0;
 }
 
 export function resolveRiskControlAmlQueryRecordDetail(
   row: PaymentEngineRecordRow,
   translate: (key: string) => string = (key) => key,
 ): RiskControlAmlQueryRecordDetail {
-  const rowIndex = resolveRowIndex(row);
+  const rowIndex = resolveRiskControlAmlQueryRowIndex(row);
   const preset = resolveCurrencyRowPreset(rowIndex);
   const amountPreset = getAmountRowPreset(rowIndex);
   const currencySymbol =

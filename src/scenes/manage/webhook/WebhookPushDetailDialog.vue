@@ -52,8 +52,9 @@ const headlineStatus = computed(() => {
   return resolveWebhookPushDetailHeadlineStatus(props.row, ui);
 });
 
+/** 底栏操作仅开发者异常回调（alwaysShowRepush）；历史 / 管理推送详情只读。 */
 const showRepush = computed(() => {
-  if (!props.row) return false;
+  if (!props.alwaysShowRepush || !props.row) return false;
   return isWebhookPushRecordRepushEligible(props.row);
 });
 

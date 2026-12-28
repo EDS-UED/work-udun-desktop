@@ -1,6 +1,5 @@
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { shouldShowAmlRecordWithServiceProvider } from './riskControlAmlChainalysisUiVisibility';
-import { riskControlLogRowHasActionButton } from './riskControlLogRowHasActionButton';
 
 export const RISK_CONTROL_DATA_LIST_MENU_ITEMS = [
   'Policy Settings',
@@ -94,7 +93,7 @@ export function shouldOpenRiskControlDetailOnRowClick(
     return shouldShowAmlRecordWithServiceProvider(autoRuleRow.autoRuleServiceProvider);
   }
   if (isRiskControlLogsMenuItem(menuItem)) {
-    return riskControlLogRowHasActionButton(row);
+    return false;
   }
   return false;
 }

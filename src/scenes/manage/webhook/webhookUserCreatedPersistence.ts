@@ -5,6 +5,7 @@ import {
   writeUserCreatedBucket,
 } from '@/utils/appUserCreatedDataPersistence';
 import { defineUserCreatedDataModule } from '@/utils/userCreatedDataModuleRegistry';
+import { AUTO_RULE_INFLOW_WALLET_PICKER_LABELS } from '@/scenes/risk-control/auto-rule/riskControlAutoRuleInflowWalletOptions';
 import {
   buildInitialWebhookConfigs,
   buildInitialWebhookPushRecords,
@@ -13,6 +14,14 @@ import {
   type WebhookPushRecord,
 } from './webhookMockData';
 import { webhookConfigs, webhookPushRecords } from './webhookStore';
+
+function normalizeWebhookConfig(config: WebhookConfigRecord): WebhookConfigRecord {
+  const walletCatalogLabel =
+    config.walletCatalogLabel?.trim()
+    || AUTO_RULE_INFLOW_WALLET_PICKER_LABELS[0]
+    || '';
+  return { ...config, walletCatalogLabel };
+}
 
 function withPushCallbackStream(row: WebhookPushRecord): WebhookPushRecord {
   if (row.pushCallbackStream) return row;
@@ -83,11 +92,14 @@ function applyWebhookUserDelta(delta: WebhookUserCreatedDelta | undefined) {
   for (const updated of delta?.updatedConfigs ?? []) {
     const index = configs.findIndex((row) => row.id === updated.id);
     if (index >= 0) {
-      configs.splice(index, 1, updated);
+      configs.splice(index, 1, normalizeWebhookConfig(updated));
     }
   }
 
-  configs = [...(delta?.addedConfigs ?? []), ...configs];
+  configs = [
+    ...(delta?.addedConfigs ?? []).map(normalizeWebhookConfig),
+    ...configs,
+  ];
   webhookConfigs.value = configs;
 
   const baselinePush = buildInitialWebhookPushRecords();

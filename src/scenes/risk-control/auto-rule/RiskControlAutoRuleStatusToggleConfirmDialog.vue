@@ -12,6 +12,7 @@ import { usePopupShellLifecycle } from '@/scenes/tasks/shared/usePopupShellLifec
 
 const props = defineProps<{
   open: boolean;
+  titleKey: string;
   message: string;
 }>();
 
@@ -51,7 +52,7 @@ function onCancel() {
   >
     <EgDialog
       type="standard"
-      :title="ui('Warm reminder')"
+      :title="ui(titleKey)"
       :secondary-text="message"
       :show-secondary-text="true"
     >

@@ -35,7 +35,7 @@ const { popupMounted, popupOpen, onPopupClosed } = usePopupShellLifecycle({
 });
 
 const dialogTitle = computed(() =>
-  ui(props.oneTimeCreate ? 'Webhook secret created title' : 'View Webhook Key'),
+  ui(props.oneTimeCreate ? 'Webhook secret created title' : 'Webhook Key'),
 );
 
 const isCreateSuccessBody = computed(() => props.oneTimeCreate === true);

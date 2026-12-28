@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { manageWebhookOverlayRegistry } from './manageWebhookOverlayContext';
 import GoogleVerifyPopup from './GoogleVerifyPopup.vue';
 import WebhookDeleteConfirmDialog from './WebhookDeleteConfirmDialog.vue';
+import WebhookDisableConfirmDialog from './WebhookDisableConfirmDialog.vue';
 import WebhookKeyRevealDialog from './WebhookKeyRevealDialog.vue';
 import CallbackIgnoreConfirmDialog from '@/scenes/waas-project/CallbackIgnoreConfirmDialog.vue';
 import WebhookPushDetailDialog from './WebhookPushDetailDialog.vue';
@@ -34,6 +35,13 @@ const deleteDialogOpen = computed({
   get: () => surface.value?.deleteDialogOpen.value ?? false,
   set: (value: boolean) => {
     if (surface.value) surface.value.deleteDialogOpen.value = value;
+  },
+});
+
+const disableDialogOpen = computed({
+  get: () => surface.value?.disableDialogOpen.value ?? false,
+  set: (value: boolean) => {
+    if (surface.value) surface.value.disableDialogOpen.value = value;
   },
 });
 
@@ -81,6 +89,12 @@ const pushIgnoreConfirmOpen = computed({
       v-model:open="deleteDialogOpen"
       @confirm="surface.onDeleteConfirm()"
       @cancel="surface.onDeleteCancel()"
+    />
+
+    <WebhookDisableConfirmDialog
+      v-model:open="disableDialogOpen"
+      @confirm="surface.onDisableConfirm()"
+      @cancel="surface.onDisableCancel()"
     />
   </template>
 </template>

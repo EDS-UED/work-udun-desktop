@@ -54,6 +54,7 @@ const pushDetailAlwaysShowRepush = ref(false);
 
 const deleteDialogOpen = ref(false);
 const deleteTargetRow = ref<PaymentEngineRecordRow | null>(null);
+const disableDialogOpen = ref(false);
 const pendingBatchRepushIds = ref<string[]>([]);
 const repushSettledCallback = ref<(() => void) | null>(null);
 const pushIgnoreConfirmOpen = ref(false);
@@ -96,6 +97,7 @@ const WEBHOOK_QA_CREATED_KEY_DIALOG_RECORD: WebhookConfigRecord = {
   id: 'WH-QA01',
   name: 'QA Preview Hook',
   eventKey: 'Dangerous transaction',
+  walletCatalogLabel: 'Pixel Studio Pr.',
   creatorName: 'Alex Chen',
   creatorEmail: 'a******n@udun.com',
   createdAt: '2026-10-19 12:00:00',
@@ -226,7 +228,11 @@ provide(webhookFlowKey, {
   requestToggleEnabled(row, nextEnabled) {
     pendingRow.value = row;
     pendingEnabled.value = nextEnabled;
-    startVerify('toggle-enabled');
+    if (nextEnabled) {
+      startVerify('toggle-enabled');
+      return;
+    }
+    disableDialogOpen.value = true;
   },
   requestViewKey(row) {
     pendingRow.value = row;
@@ -247,6 +253,10 @@ provide(webhookFlowKey, {
     pendingRow.value = row;
     startVerify('repush');
   },
+  requestIgnorePush(row) {
+    pendingRow.value = row;
+    pushIgnoreConfirmOpen.value = true;
+  },
   requestBatchRepush,
   draftConfig: editDraft,
   configFormOpen: createPageOpen,
@@ -259,6 +269,18 @@ function onDeleteConfirm() {
   pendingRow.value = deleteTargetRow.value;
   deleteDialogOpen.value = false;
   startVerify('delete');
+}
+
+function onDisableConfirm() {
+  if (!pendingRow.value || pendingEnabled.value !== false) return;
+  disableDialogOpen.value = false;
+  startVerify('toggle-enabled');
+}
+
+function onDisableCancel() {
+  disableDialogOpen.value = false;
+  pendingRow.value = null;
+  pendingEnabled.value = null;
 }
 
 const formMode = () => (editDraft.value ? 'edit' : 'create');
@@ -289,10 +311,10 @@ function onPushIgnoreCancel() {
 }
 
 function onWebhookRowClick(row: PaymentEngineRecordRow): boolean {
-  if (isDeveloperHistoryCallbackWebhookPushMenuItem(props.menuItem)) return false;
   if (
     !isManageWebhookPushRecordsMenuItem(props.menuItem)
     && !isDeveloperErrorCallbackWebhookPushMenuItem(props.menuItem)
+    && !isDeveloperHistoryCallbackWebhookPushMenuItem(props.menuItem)
   ) {
     return false;
   }
@@ -333,6 +355,9 @@ onMounted(() => {
     onDeleteCancel: () => {
       deleteDialogOpen.value = false;
     },
+    disableDialogOpen,
+    onDisableConfirm,
+    onDisableCancel,
   });
 });
 

@@ -21,6 +21,9 @@ export type ManageWebhookOverlaySurface = {
   deleteDialogOpen: Ref<boolean>;
   onDeleteConfirm: () => void;
   onDeleteCancel: () => void;
+  disableDialogOpen: Ref<boolean>;
+  onDisableConfirm: () => void;
+  onDisableCancel: () => void;
 };
 
 // @state runtime — 宿主注册表

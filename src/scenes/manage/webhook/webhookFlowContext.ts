@@ -18,6 +18,7 @@ export type WebhookFlowApi = {
   requestDelete: (row: PaymentEngineRecordRow) => void;
   openPushDetail: (row: PaymentEngineRecordRow) => void;
   requestRepush: (row: PaymentEngineRecordRow) => void;
+  requestIgnorePush: (row: PaymentEngineRecordRow) => void;
   requestBatchRepush: (
     rows: PaymentEngineRecordRow[],
     onSettled?: () => void,

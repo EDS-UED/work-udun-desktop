@@ -38,6 +38,7 @@ export type RiskControlAmlReviewLog = {
   riskLevelAfterKey: string;
   reviewerName: string;
   reviewerAvatarName: string;
+  reviewerEmailMasked: string;
   reviewedAt: string;
   remark: string;
 };

@@ -25,7 +25,7 @@ const WEBHOOK_CONFIG_COLUMNS: PaymentEngineRecordPageConfig['columns'] = [
   {
     key: 'webhookNameId',
     labelKey: 'Webhook Name',
-    secondaryLabelKey: 'Webhook ID',
+    secondaryLabelKey: 'Number',
     minWidth: WEBHOOK_NAME_ID_MIN,
     headerKind: 'combo',
     sortable: true,
@@ -122,7 +122,7 @@ const WEBHOOK_PUSH_GRID_DATA_COLUMNS: PaymentEngineRecordPageConfig['columns'] =
   WEBHOOK_PUSH_COLUMNS.filter((column) => column.key !== 'webhookPushActions');
 
 /** EgDataGrid · 名称 / 事件分列（宽 160 custom）；状态 / 时间与推送记录真源一致。 */
-const WEBHOOK_PUSH_DEVELOPER_GRID_COLUMNS_BASE: PaymentEngineRecordPageConfig['columns'] = [
+const WEBHOOK_PUSH_DEVELOPER_GRID_NAME_EVENT: PaymentEngineRecordPageConfig['columns'] = [
   {
     key: 'webhookPushName',
     labelKey: 'Webhook Name',
@@ -137,12 +137,15 @@ const WEBHOOK_PUSH_DEVELOPER_GRID_COLUMNS_BASE: PaymentEngineRecordPageConfig['c
     displayOrder: 2,
     flexGrow: false,
   },
+];
+
+const WEBHOOK_PUSH_DEVELOPER_GRID_STATUS_TIME: PaymentEngineRecordPageConfig['columns'] = [
   {
     key: 'webhookPushStatus',
     labelKey: 'Push Status',
     minWidth: PUSH_STATUS_MIN,
     align: 'center',
-    displayOrder: 3,
+    displayOrder: 4,
     flexGrow: false,
   },
   {
@@ -150,7 +153,18 @@ const WEBHOOK_PUSH_DEVELOPER_GRID_COLUMNS_BASE: PaymentEngineRecordPageConfig['c
     labelKey: dataListTimeColumnLabelKey('Last Push Time'),
     minWidth: PUSH_TIME_MIN,
     sortable: true,
-    displayOrder: 4,
+    displayOrder: 5,
+    flexGrow: false,
+  },
+];
+
+const WEBHOOK_PUSH_DEVELOPER_GRID_PUSH_METHOD: PaymentEngineRecordPageConfig['columns'] = [
+  {
+    key: 'webhookPushMethod',
+    labelKey: 'Push Method',
+    minWidth: '88px',
+    align: 'center',
+    displayOrder: 3,
     flexGrow: false,
   },
 ];
@@ -161,7 +175,8 @@ const WEBHOOK_PUSH_DEVELOPER_ERROR_GRID_PAGE: PaymentEngineRecordPageConfig = {
   toolbarPreset: 'filter-refresh',
   rowCount: PAYMENT_ENGINE_RECORD_ROW_COUNT,
   columns: [
-    ...WEBHOOK_PUSH_DEVELOPER_GRID_COLUMNS_BASE.filter(
+    ...WEBHOOK_PUSH_DEVELOPER_GRID_NAME_EVENT,
+    ...WEBHOOK_PUSH_DEVELOPER_GRID_STATUS_TIME.filter(
       (column) => column.key !== 'webhookPushStatus',
     ),
     {
@@ -169,17 +184,22 @@ const WEBHOOK_PUSH_DEVELOPER_ERROR_GRID_PAGE: PaymentEngineRecordPageConfig = {
       labelKey: 'Actions',
       minWidth: PUSH_ACTIONS_MIN,
       align: 'end',
-      displayOrder: 5,
+      displayOrder: 6,
     },
   ],
 };
 
+/** 历史 Webhook 推送含推送方式；异常回调无此列。 */
 const WEBHOOK_PUSH_DEVELOPER_HISTORY_GRID_PAGE: PaymentEngineRecordPageConfig = {
   showExport: false,
   showBatchSelect: false,
   toolbarPreset: 'filter-refresh',
   rowCount: PAYMENT_ENGINE_RECORD_ROW_COUNT,
-  columns: WEBHOOK_PUSH_DEVELOPER_GRID_COLUMNS_BASE,
+  columns: [
+    ...WEBHOOK_PUSH_DEVELOPER_GRID_NAME_EVENT,
+    ...WEBHOOK_PUSH_DEVELOPER_GRID_PUSH_METHOD,
+    ...WEBHOOK_PUSH_DEVELOPER_GRID_STATUS_TIME,
+  ],
 };
 
 export function resolveManageWebhookRecordConfig(menuItem: string): PaymentEngineRecordPageConfig | null {

@@ -54,7 +54,6 @@ const displaySecret = computed(() => props.record?.secretKey ?? '');
     @keydown="onCopyRowKeydown"
   >
     <div :class="styles.keyStack">
-      <span :class="styles.keyLabel">{{ ui('Webhook Key') }}</span>
       <div :class="styles.keyValueLine">
         <div :class="styles.keyValue">
           <EgListFieldOverflowText

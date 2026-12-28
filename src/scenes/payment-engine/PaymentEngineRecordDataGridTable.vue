@@ -7,18 +7,18 @@ import {
   buildPaymentEngineDataGridColumns,
   buildPaymentEngineDataGridMoreActions,
   expandDeveloperWebhookPushNameColumn,
+  expandRiskControlLogsEventColumn,
   paymentEngineDataGridSourceRow,
   paymentEngineRecordHasActionColumn,
   toPaymentEngineDataGridItem,
 } from '@/scenes/shared/data-grid/paymentEngineRecordDataGrid';
 import RiskControlListFieldLogEvent from '@/scenes/risk-control/list-field/RiskControlListFieldLogEvent.vue';
-import RiskControlLogGridActionCell from '@/scenes/risk-control/list-field/RiskControlLogGridActionCell.vue';
-import { riskControlLogRowHasActionButton } from '@/scenes/risk-control/riskControlLogRowHasActionButton';
 import {
   DEVELOPER_ERROR_CALLBACK_WEBHOOK_PUSH_MENU_ITEM,
   isDeveloperWebhookPushGridMenuItem,
 } from '@/scenes/manage/manageMenuData';
 import WebhookListFieldPushStatus from '@/scenes/manage/webhook/list-field/WebhookListFieldPushStatus.vue';
+import WebhookListFieldPushMethod from '@/scenes/manage/webhook/list-field/WebhookListFieldPushMethod.vue';
 import WebhookPushRecordGridActionCell from '@/scenes/manage/webhook/WebhookPushRecordGridActionCell.vue';
 import TasksListFieldTime from '@/scenes/tasks/list-field/TasksListFieldTime.vue';
 import { buildTasksListFieldTimeCustomize } from '@/scenes/tasks/list-field/tasksListFieldTimeDefaults';
@@ -60,6 +60,7 @@ const emit = defineEmits<{
   'callback-push-order': [row: PaymentEngineRecordRow];
   'callback-ignore': [row: PaymentEngineRecordRow];
   'webhook-repush': [row: PaymentEngineRecordRow];
+  'webhook-ignore': [row: PaymentEngineRecordRow];
 }>();
 
 const { ui } = useAppI18n();
@@ -74,10 +75,15 @@ let gridHostResizeObserver: ResizeObserver | undefined;
 
 const gridColumns = computed(() => {
   const base = buildPaymentEngineDataGridColumns(props.columns, ui, props.menuItem);
-  if (!isDeveloperWebhookPushGridMenuItem(props.menuItem)) return base;
-  return expandDeveloperWebhookPushNameColumn(base, gridHostWidth.value, {
-    reserveActionColumn: showActionColumn.value,
-  });
+  if (isDeveloperWebhookPushGridMenuItem(props.menuItem)) {
+    return expandDeveloperWebhookPushNameColumn(base, gridHostWidth.value, {
+      reserveActionColumn: showActionColumn.value,
+    });
+  }
+  if (isLogsGrid.value) {
+    return expandRiskControlLogsEventColumn(base, gridHostWidth.value);
+  }
+  return base;
 });
 const isLogsGrid = computed(() => props.menuItem === 'Logs');
 /** 日志走 EgDataGrid 默认行高 40（与 EDS 固定行高一致）；勿沿用 EgDataList Md 48。 */
@@ -95,9 +101,7 @@ const usesWebhookPushSingleActionCell = computed(
 const webhookPushTimeCustomize = computed(() =>
   buildTasksListFieldTimeCustomize(`${DATA_GRID_COLUMN_WIDTH.time}px`),
 );
-const usesCustomSingleActionCell = computed(
-  () => usesWebhookPushSingleActionCell.value || isLogsGrid.value,
-);
+const usesCustomSingleActionCell = computed(() => usesWebhookPushSingleActionCell.value);
 const moreActions = computed(() => {
   if (usesCustomSingleActionCell.value) return [];
   return buildPaymentEngineDataGridMoreActions(props.menuItem, props.columns, ui);
@@ -150,9 +154,6 @@ function onActionMore(key: string, item: DataGridItem) {
   if (key === 'repush') {
     if (!isWebhookPushRecordRepushEligible(row)) return;
     emit('webhook-repush', row);
-    return;
-  }
-  if (key === 'view' && props.menuItem === 'Logs' && !riskControlLogRowHasActionButton(row)) {
     return;
   }
   emit('row-click', row);
@@ -217,6 +218,9 @@ async function onGridBatchAction(key: string, items: DataGridItem[]) {
           variant="primary"
         />
       </template>
+      <template v-if="isDeveloperWebhookPushGrid" #cell-webhookPushMethod="{ row }">
+        <WebhookListFieldPushMethod :row="developerWebhookPushSourceRow(row)" />
+      </template>
       <template v-if="isDeveloperWebhookPushGrid" #cell-webhookPushStatus="{ row }">
         <WebhookListFieldPushStatus :row="developerWebhookPushSourceRow(row)" />
       </template>
@@ -232,12 +236,8 @@ async function onGridBatchAction(key: string, items: DataGridItem[]) {
         <WebhookPushRecordGridActionCell
           v-if="usesWebhookPushSingleActionCell"
           :row="paymentEngineDataGridSourceRow(row)"
+          @ignore="emit('webhook-ignore', paymentEngineDataGridSourceRow(row))"
           @repush="emit('webhook-repush', paymentEngineDataGridSourceRow(row))"
-        />
-        <RiskControlLogGridActionCell
-          v-else-if="isLogsGrid"
-          :row="paymentEngineDataGridSourceRow(row)"
-          @view="emit('row-click', paymentEngineDataGridSourceRow(row))"
         />
       </template>
     </AppSceneDataGrid>

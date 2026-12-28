@@ -11,7 +11,6 @@ import {
   EgFlotationTrigger,
   EgDivider,
   EgInput,
-  EgLinkButton,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
 import ChainalysisProviderLogo from '../ChainalysisProviderLogo.vue';
@@ -20,22 +19,24 @@ import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateMode
 import {
   AML_CHAINALYSIS_SERVICE_PROVIDER_UI_VISIBLE,
   AML_QUERY_DIRECTION_OPTIONS,
-  resolveAmlManualQueryCurrencyPickerValueFromNetworkLabel,
-  resolveAmlQueryNetworkLabelFromCurrencyPickerValue,
   type AmlQueryDirectionId,
   type AmlQueryTypeId,
 } from '@/scenes/risk-control/riskControlAmlQueryOptions';
-import RiskControlAmlManualQueryCurrencyNetworkField from './RiskControlAmlManualQueryCurrencyNetworkField.vue';
-import { teamAmlFreeRemainingQueries } from './teamAmlFreeQueryQuota';
+import {
+  resolveAmlManualQueryUsesFreeQuota,
+  teamAmlFreeRemainingQueries,
+} from './teamAmlFreeQueryQuota';
 import styles from './RiskControlAmlManualQueryFormPage.module.css';
 
 const { ui } = useAppI18n();
 
 const MANUAL_QUERY_TYPE_ID: AmlQueryTypeId = 'transaction-hash';
+/** 交易查询不再选币种；演示默认网络。 */
+const MANUAL_TRANSACTION_QUERY_DEFAULT_NETWORK = 'Bitcoin';
 
 const SERVICE_PROVIDER_ELLIPTIC = 'Elliptic';
 const SERVICE_PROVIDER_CHAINALYSIS = 'Chainalysis';
-const AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY = '$0.5';
+const AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY = '$1';
 const AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY = '$0.6';
 
 const optionCardGroupedSurface = {
@@ -46,8 +47,6 @@ const optionCardGroupedSurface = {
 
 const serviceProviderKey = ref('');
 const directionId = ref<AmlQueryDirectionId | ''>('');
-/** 交易查询币种步 · 与 EgCryptoTooltip v-model 同源，提交时再映射 AML 网络名。 */
-const transactionCurrencyPickerValue = ref('');
 const receivingAddressValue = ref('');
 const transactionHashValue = ref('');
 
@@ -93,20 +92,15 @@ const selectedQueryFeeDisplay = computed(() => {
   return AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY;
 });
 
-const showsManualQueryUnitFeeOnForm = computed(() => teamAmlFreeRemainingQueries.value > 0);
+const usesAmlManualQueryFreeQuota = computed(() => resolveAmlManualQueryUsesFreeQuota());
 
 function selectDirection(nextDirectionId: AmlQueryDirectionId, close: () => void) {
   directionId.value = nextDirectionId;
   close();
 }
 
-const transactionQueryNetworkLabel = computed(() =>
-  resolveAmlQueryNetworkLabelFromCurrencyPickerValue(transactionCurrencyPickerValue.value),
-);
-
 const canSubmit = computed(() => {
   if (!isServiceProviderSelected.value) return false;
-  if (!transactionQueryNetworkLabel.value.trim()) return false;
   return (
     Boolean(directionId.value)
     && receivingAddressValue.value.trim().length > 0
@@ -118,9 +112,9 @@ const contentRevision = computed(() =>
   [
     serviceProviderKey.value,
     directionId.value,
-    transactionCurrencyPickerValue.value,
     receivingAddressValue.value.length,
     transactionHashValue.value.length,
+    teamAmlFreeRemainingQueries.value,
   ].join(':'),
 );
 
@@ -132,14 +126,12 @@ const queryTargetForResult = computed(() => {
 
 const queryTypeForResult = computed((): AmlQueryTypeId => MANUAL_QUERY_TYPE_ID);
 
-const queryNetworkForResult = computed(() => transactionQueryNetworkLabel.value.trim());
+const queryNetworkForResult = computed(() => MANUAL_TRANSACTION_QUERY_DEFAULT_NETWORK);
 
 /** Shell Debug：预填可提交的交易查询，用于预览提交确认 Popover。 */
 function applyQaAddressQueryPreset() {
   serviceProviderKey.value = SERVICE_PROVIDER_ELLIPTIC;
   directionId.value = 'inflow';
-  transactionCurrencyPickerValue.value =
-    resolveAmlManualQueryCurrencyPickerValueFromNetworkLabel('Arbitrum');
   receivingAddressValue.value = getPinnedAddressForRow(0) ?? '';
   transactionHashValue.value = resolveVerifiedTxHashForRow(0);
 }
@@ -167,6 +159,7 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('Transaction Query') }}</span>
       <div :class="styles.fieldBlockContent">
         <div :class="styles.queryTypeFollowupFields">
+          <div :class="styles.queryTypeFollowupFieldsInner">
           <div :class="styles.cardBodyField">
             <span :class="styles.cardBodySectionTitle">{{ ui('Direction') }}</span>
             <EgFlotation
@@ -215,12 +208,6 @@ defineExpose({
             </EgFlotation>
           </div>
           <div :class="styles.cardBodyField">
-            <span :class="styles.cardBodySectionTitle">{{ ui('Currency') }}</span>
-            <RiskControlAmlManualQueryCurrencyNetworkField
-              v-model="transactionCurrencyPickerValue"
-            />
-          </div>
-          <div :class="styles.cardBodyField">
             <span :class="styles.cardBodySectionTitle">{{ ui('Receiving Address') }}</span>
             <EgInput
               v-model="receivingAddressValue"
@@ -240,6 +227,7 @@ defineExpose({
               :clearable="false"
             />
           </div>
+          </div>
         </div>
       </div>
     </section>
@@ -258,33 +246,6 @@ defineExpose({
           :selected="isEllipticProviderSelected"
           @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
         >
-          <template #description>
-            <span :class="styles.serviceProviderFeeLine">
-              <span :class="styles.serviceProviderFeePrimaryCluster">
-                <span :class="styles.serviceProviderFeeAmount">
-                  {{ AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY }}
-                </span>
-                <span :class="styles.serviceProviderFeeSuffix">
-                  {{ ui('Auto rule service provider per query sep')
-                  }}{{ ui('Auto rule service provider per query unit') }}
-                </span>
-              </span>
-              <EgDivider
-                type="navigator"
-                direction="vertical"
-                :class="styles.serviceProviderFeeDivider"
-              />
-              <EgLinkButton
-                :class="styles.serviceProviderLearnMore"
-                tone="brand"
-                size="sm"
-                href="#"
-                @click.stop
-              >
-                {{ ui('Learn more') }}
-              </EgLinkButton>
-            </span>
-          </template>
           <template #trailing>
             <EllipticProviderLogo :class="styles.serviceProviderLogo" />
           </template>
@@ -298,33 +259,6 @@ defineExpose({
           :selected="isChainalysisProviderSelected"
           @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
         >
-          <template #description>
-            <span :class="styles.serviceProviderFeeLine">
-              <span :class="styles.serviceProviderFeePrimaryCluster">
-                <span :class="styles.serviceProviderFeeAmount">
-                  {{ AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY }}
-                </span>
-                <span :class="styles.serviceProviderFeeSuffix">
-                  {{ ui('Auto rule service provider per query sep')
-                  }}{{ ui('Auto rule service provider per query unit') }}
-                </span>
-              </span>
-              <EgDivider
-                type="navigator"
-                direction="vertical"
-                :class="styles.serviceProviderFeeDivider"
-              />
-              <EgLinkButton
-                :class="styles.serviceProviderLearnMore"
-                tone="brand"
-                size="sm"
-                href="#"
-                @click.stop
-              >
-                {{ ui('Learn more') }}
-              </EgLinkButton>
-            </span>
-          </template>
           <template #trailing>
             <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
           </template>
@@ -337,14 +271,16 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('AML Query Fee') }}</span>
       <div :class="styles.feeSectionContent">
         <p :class="styles.queryFeeLine">
-          <template v-if="showsManualQueryUnitFeeOnForm">
+          <template v-if="usesAmlManualQueryFreeQuota">
+            <span :class="styles.queryFeeNoPayment">{{
+              ui('AML manual query fee uses free quota')
+            }}</span>
+          </template>
+          <template v-else>
             <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span
             >{{ ui('Auto rule service provider per query sep')
             }}{{ ui('Auto rule service provider per query unit') }}
           </template>
-          <span v-else :class="styles.queryFeeNoPayment">
-            {{ ui('AML manual query fee no payment required') }}
-          </span>
         </p>
       </div>
     </section>

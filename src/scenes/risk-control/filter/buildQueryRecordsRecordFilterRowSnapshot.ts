@@ -1,7 +1,6 @@
 import type { EgFilterRowSnapshot } from '@/scenes/shared/applyEgFilterConditions';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import {
-  resolveQueryRecordsCurrencyFilterId,
   resolveQueryRecordsObjectFilterId,
   resolveQueryRecordsProviderFilterId,
   resolveQueryRecordsResultFilterId,
@@ -13,7 +12,6 @@ export function buildQueryRecordsRecordFilterRowSnapshot(
   row: PaymentEngineRecordRow,
 ): EgFilterRowSnapshot {
   return {
-    amlCurrency: resolveQueryRecordsCurrencyFilterId(row.amlCurrencySymbol),
     amlCollaborationNumber: row.amlCollaborationNumber?.trim() ?? '',
     amlWaasProject: row.amlWaasProject ?? '',
     amlQueryResult: row.amlQueryException

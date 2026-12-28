@@ -1,6 +1,11 @@
 import { ref } from 'vue';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
+import { formatWebhookCreatorDisplay } from '@/scenes/manage/webhook/webhookMockData';
+import { ensureAutoRuleRowSnapshotCurrency } from '@/scenes/risk-control/riskControlAutoRuleDetailData';
+import { rebalanceAutoRuleInflowWaasProjectScopes } from './riskControlAutoRuleInflowWaasScope';
+import { hydrateAutoRuleRowListPresentation } from './riskControlAutoRuleListPresentation';
+import { AUTO_RULE_TEAM_MEMBER_OPTIONS } from './riskControlAutoRuleMemberOptions';
 
 // @state user-data risk-control.auto-rule
 export const riskControlAutoRuleRowsRef = ref<PaymentEngineRecordRow[] | null>(null);
@@ -21,10 +26,21 @@ export function seedAutoRuleRowsIfNeeded(
   count: number,
 ): PaymentEngineRecordRow[] {
   if (!autoRuleRows.value) {
-    autoRuleRows.value = Array.from({ length: count }, (_, index) => buildRow(index));
+    autoRuleRows.value = rebalanceAutoRuleInflowWaasProjectScopes(
+      Array.from({ length: count }, (_, index) => buildRow(index)),
+    );
     serialCounter = Math.max(serialCounter, count);
+  } else {
+    const before = autoRuleRows.value;
+    const rebalanced = rebalanceAutoRuleInflowWaasProjectScopes(before);
+    if (rebalanced.some((row, index) => row !== before[index])) {
+      autoRuleRows.value = rebalanced;
+      flushUserCreatedDataSync();
+    }
   }
-  return autoRuleRows.value;
+  return autoRuleRows.value.map((row, index) =>
+    hydrateAutoRuleRowListPresentation(ensureAutoRuleRowSnapshotCurrency(row, index), index),
+  );
 }
 
 export function listAutoRuleRows(): PaymentEngineRecordRow[] {
@@ -176,5 +192,11 @@ export function buildNewAutoRuleRowFromDraft(input: {
     autoRuleWaasProject: input.waasProject ?? input.scopeLabel,
     autoRuleServiceProvider: input.serviceProvider,
     autoRuleRiskRatingThreshold: input.riskRatingThreshold.trim(),
+    logOperatorName: AUTO_RULE_TEAM_MEMBER_OPTIONS[0].name,
+    webhookCreatorEmail: AUTO_RULE_TEAM_MEMBER_OPTIONS[0].emailMasked,
+    webhookCreatorDisplay: formatWebhookCreatorDisplay(
+      AUTO_RULE_TEAM_MEMBER_OPTIONS[0].name,
+      AUTO_RULE_TEAM_MEMBER_OPTIONS[0].emailMasked,
+    ),
   };
 }

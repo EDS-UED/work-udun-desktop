@@ -1,12 +1,14 @@
 import { ref } from 'vue';
 import { closeAllAnchoredTooltips } from '@eds/desktop-components';
+import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { paymentEngineDetailFlowRegistry } from '@/scenes/payment-engine/paymentEngineDetailFlowContext';
 import type { AmlQueryTypeId } from '@/scenes/risk-control/riskControlAmlQueryOptions';
 import type { AmlQueryDirectionId } from '@/scenes/risk-control/riskControlAmlQueryOptions';
+import { RISK_CONTROL_AML_QUERY_GRID_MENU_ITEM } from '@/scenes/risk-control/aml-query-grid/riskControlAmlQueryDataGridColumns';
 import { publishAmlManualQueryResult } from './riskControlAmlManualQueryPublishedStore';
 import {
   AML_MANUAL_QUERY_DEFAULT_OUTCOME,
   type AmlManualQueryOutcome,
-  type AmlManualQueryResultTier,
 } from './riskControlAmlManualQueryOutcome';
 
 export type AmlManualQuerySubmitPayload = {
@@ -36,11 +38,6 @@ export function useRiskControlAmlManualQueryFlow() {
   const pendingDirectionId = ref<AmlQueryDirectionId | ''>('');
   let persistManualQueryResultOnOutcome = false;
   const outcomeMock = ref<AmlManualQueryOutcome>(AML_MANUAL_QUERY_DEFAULT_OUTCOME);
-  const resultDialogOpen = ref(false);
-  const resultTier = ref<AmlManualQueryResultTier>('safe');
-  const resultQueryTarget = ref('');
-  const resultQueryType = ref<AmlQueryTypeId>('address');
-  const resultQueryNetwork = ref('');
   const exceptionDialogOpen = ref(false);
   const exceptionOutcome = ref<
     Exclude<AmlManualQueryOutcome, { kind: 'result' } | { kind: 'query-failed' }>
@@ -49,12 +46,6 @@ export function useRiskControlAmlManualQueryFlow() {
   });
   const stillInProgressDialogOpen = ref(false);
   const queryFailedDialogOpen = ref(false);
-  const submitConfirmPreviewPulse = ref(0);
-
-  function pulseSubmitConfirmPreview() {
-    submitConfirmPreviewPulse.value += 1;
-  }
-
   function clearQueryProgressTimer() {
     if (queryProgressTimer) {
       clearTimeout(queryProgressTimer);
@@ -80,7 +71,6 @@ export function useRiskControlAmlManualQueryFlow() {
     queryProgressOpen.value = false;
     finishQuerySession();
     pendingOutcomeAfterProgress = false;
-    resultDialogOpen.value = false;
     exceptionDialogOpen.value = false;
     stillInProgressDialogOpen.value = false;
     queryFailedDialogOpen.value = false;
@@ -132,7 +122,6 @@ export function useRiskControlAmlManualQueryFlow() {
     queryResultWaitTimer = null;
     if (!querySessionActive) return;
     if (
-      resultDialogOpen.value ||
       exceptionDialogOpen.value ||
       stillInProgressDialogOpen.value ||
       queryFailedDialogOpen.value
@@ -174,9 +163,20 @@ export function useRiskControlAmlManualQueryFlow() {
     openPostVerifyOutcome();
   }
 
-  /** 查询进度结束且将展示结果：先 Pop 回查询记录列表，再开结果 EgDialog（叠在列表上）。 */
+  /** 查询进度结束且将落库：先 Pop 回查询记录列表，再开该条详情。 */
   function exitManualQueryCreatePageForResult() {
     formOpen.value = false;
+  }
+
+  function openPublishedManualQueryDetail(row: PaymentEngineRecordRow) {
+    exitManualQueryCreatePageForResult();
+    paymentEngineDetailFlowRegistry.value?.openDetailForRow(
+      row,
+      RISK_CONTROL_AML_QUERY_GRID_MENU_ITEM,
+    );
+    pendingQueryTarget.value = '';
+    outcomeMock.value = AML_MANUAL_QUERY_DEFAULT_OUTCOME;
+    persistManualQueryResultOnOutcome = false;
   }
 
   function openPostVerifyOutcome() {
@@ -193,23 +193,18 @@ export function useRiskControlAmlManualQueryFlow() {
     }
 
     if (outcome.kind === 'result') {
-      resultTier.value = outcome.tier;
-      resultQueryTarget.value = target;
-      resultQueryType.value = pendingQueryType.value;
-      resultQueryNetwork.value = pendingQueryNetwork.value;
-      if (persistManualQueryResultOnOutcome) {
-        publishAmlManualQueryResult({
-          queryTarget: target,
-          queryType: pendingQueryType.value,
-          network: pendingQueryNetwork.value,
-          serviceProvider: pendingServiceProvider.value,
-          directionId: pendingDirectionId.value,
-          tier: outcome.tier,
-        });
-        persistManualQueryResultOnOutcome = false;
+      if (!persistManualQueryResultOnOutcome) {
+        return;
       }
-      exitManualQueryCreatePageForResult();
-      resultDialogOpen.value = true;
+      const row = publishAmlManualQueryResult({
+        queryTarget: target,
+        queryType: pendingQueryType.value,
+        network: pendingQueryNetwork.value,
+        serviceProvider: pendingServiceProvider.value,
+        directionId: pendingDirectionId.value,
+        tier: outcome.tier,
+      });
+      openPublishedManualQueryDetail(row);
       return;
     }
 
@@ -249,13 +244,6 @@ export function useRiskControlAmlManualQueryFlow() {
 
   function onQueryFailedConfirm() {
     queryFailedDialogOpen.value = false;
-  }
-
-  function onResultDialogClosed() {
-    resultDialogOpen.value = false;
-    pendingQueryTarget.value = '';
-    outcomeMock.value = AML_MANUAL_QUERY_DEFAULT_OUTCOME;
-    persistManualQueryResultOnOutcome = false;
   }
 
   function onExceptionDialogClosed() {
@@ -343,11 +331,6 @@ export function useRiskControlAmlManualQueryFlow() {
     verifyOpen,
     queryProgressOpen,
     outcomeMock,
-    resultDialogOpen,
-    resultTier,
-    resultQueryTarget,
-    resultQueryType,
-    resultQueryNetwork,
     exceptionDialogOpen,
     exceptionOutcome,
     stillInProgressDialogOpen,
@@ -365,15 +348,12 @@ export function useRiskControlAmlManualQueryFlow() {
     submitTradePassword,
     onVerifyClosed,
     onQueryProgressClosed,
-    onResultDialogClosed,
     onExceptionDialogClosed,
     onExceptionConfirm,
     onStillInProgressDialogClosed,
     onStillInProgressConfirm,
     onQueryFailedDialogClosed,
     onQueryFailedConfirm,
-    submitConfirmPreviewPulse,
-    pulseSubmitConfirmPreview,
   };
 
   return {
@@ -383,8 +363,6 @@ export function useRiskControlAmlManualQueryFlow() {
     onConfigFormPageSettled,
     setOutcomeMock,
     requestSubmit,
-    submitConfirmPreviewPulse,
-    pulseSubmitConfirmPreview,
     overlaySurface,
   };
 }

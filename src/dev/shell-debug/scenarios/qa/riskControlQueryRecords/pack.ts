@@ -22,10 +22,10 @@ const AML_MANUAL_QUERY_FAILED_QA_DESC =
   '创建页 + 查询失败 EgDialog（样例地址 · Arbitrum）。';
 const AML_MANUAL_QUERY_STILL_IN_PROGRESS_QA_DESC =
   '创建页 + 仍在进行 EgDialog（样例地址 · Arbitrum）。';
-const AML_MANUAL_QUERY_DIRECT_FEEDBACK_QA_DESC =
-  '创建页预填样例地址 · Arbitrum，自动展开温馨提示 Popover（免跑表单项手填）。';
-const AML_MANUAL_QUERY_RESULT_QA_DESC =
-  '查询记录列表上直接打开结果 EgDialog（样例地址 · Arbitrum · 跳过创建页与查询中）。';
+const AML_MANUAL_QUERY_VERIFY_WITH_FREE_QUOTA_QA_DESC =
+  '创建页预填样例；剩余免费次数>0 时费用区为「免费查询次数 -1」，确定后进入交易密码验证。';
+const AML_MANUAL_QUERY_VERIFY_NO_FREE_QUOTA_QA_DESC =
+  '创建页预填样例；免费次数为 0 时费用区为按次单价，确定后进入交易密码验证。';
 const AML_MANUAL_QUERY_EXCEPTION_QA_DESC =
   '查询记录列表上直接打开异常 EgDialog（跳过创建页与查询中）。';
 
@@ -87,7 +87,7 @@ export const RISK_CONTROL_QUERY_RECORDS_QA_SCENARIOS: ShellDebugScenario[] = [
     id: 'risk-control-aml-chainalysis-counterparty-no-transaction-risk',
     pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
     label: 'Chainalysis（交易无风险）',
-    description: 'AML-00002 · Chainalysis · 无 EgDataList，仅该交易无风险说明。',
+    description: 'AML-00002 · 风险画像内 · Chainalysis 该交易无风险说明。',
     apply: () => {
       void applyAmlChainalysisCounterpartyRiskTraceTabQa('no-transaction-risk');
     },
@@ -96,7 +96,7 @@ export const RISK_CONTROL_QUERY_RECORDS_QA_SCENARIOS: ShellDebugScenario[] = [
     id: 'risk-control-aml-chainalysis-counterparty-provider-unavailable',
     pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
     label: 'Chainalysis（不提供信息）',
-    description: 'AML-00002 · Chainalysis · 无 EgDataList，仅所选服务商不提供此信息。',
+    description: 'AML-00002 · 风险画像内 · Chainalysis 所选服务商不提供此信息。',
     apply: () => {
       void applyAmlChainalysisCounterpartyRiskTraceTabQa('provider-unavailable');
     },
@@ -124,42 +124,15 @@ export const RISK_CONTROL_QUERY_RECORDS_QA_SCENARIOS: ShellDebugScenario[] = [
     id: 'risk-control-aml-manual-query-submit-confirm-free',
     pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
     label: '查询反馈（有免费次数）',
-    description: AML_MANUAL_QUERY_DIRECT_FEEDBACK_QA_DESC,
+    description: AML_MANUAL_QUERY_VERIFY_WITH_FREE_QUOTA_QA_DESC,
     apply: applyAmlManualQuerySubmitConfirmWithFreeQuotaQa,
   },
   {
     id: 'risk-control-aml-manual-query-submit-confirm-paid',
     pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
     label: '查询反馈（无免费次数）',
-    description: AML_MANUAL_QUERY_DIRECT_FEEDBACK_QA_DESC,
+    description: AML_MANUAL_QUERY_VERIFY_NO_FREE_QUOTA_QA_DESC,
     apply: applyAmlManualQuerySubmitConfirmNoFreeQuotaQa,
-  },
-  {
-    id: 'risk-control-aml-manual-query-result-safe',
-    pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
-    label: '查询结果（安全）',
-    description: AML_MANUAL_QUERY_RESULT_QA_DESC,
-    apply: () => {
-      void applyAmlManualQueryOutcomeMockQa({ kind: 'result', tier: 'safe' });
-    },
-  },
-  {
-    id: 'risk-control-aml-manual-query-result-suspicious',
-    pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
-    label: '查询结果（可疑）',
-    description: AML_MANUAL_QUERY_RESULT_QA_DESC,
-    apply: () => {
-      void applyAmlManualQueryOutcomeMockQa({ kind: 'result', tier: 'suspicious' });
-    },
-  },
-  {
-    id: 'risk-control-aml-manual-query-result-dangerous',
-    pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
-    label: '查询结果（危险）',
-    description: AML_MANUAL_QUERY_RESULT_QA_DESC,
-    apply: () => {
-      void applyAmlManualQueryOutcomeMockQa({ kind: 'result', tier: 'dangerous' });
-    },
   },
   {
     id: 'risk-control-aml-manual-query-result-failed',

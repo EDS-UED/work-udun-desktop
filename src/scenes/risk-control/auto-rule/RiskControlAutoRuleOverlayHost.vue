@@ -51,6 +51,10 @@ const statusToggleDialogOpen = computed({
   },
 });
 
+const statusToggleTitleKey = computed(
+  () => surface.value?.statusToggleTitleKey.value ?? 'Auto rule enable status title',
+);
+
 const statusToggleConfirmMessage = computed(
   () => surface.value?.statusToggleConfirmMessage.value ?? '',
 );
@@ -102,6 +106,7 @@ function onVerifyClosed(accepted: boolean) {
 
     <RiskControlAutoRuleStatusToggleConfirmDialog
       v-model:open="statusToggleDialogOpen"
+      :title-key="statusToggleTitleKey"
       :message="statusToggleConfirmMessage"
       @confirm="surface?.confirmStatusToggle()"
       @cancel="surface?.cancelStatusToggle()"

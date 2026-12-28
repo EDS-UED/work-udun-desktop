@@ -16,6 +16,7 @@ import { formatGroupedAmountText } from '@/utils/formatGroupedDisplay';
 import { splitDetailAmountHeadline } from '@/scenes/tasks/shared/splitDetailAmountHeadline';
 import { usePopupShellLifecycle } from '@/scenes/tasks/shared/usePopupShellLifecycle';
 import detailChromeStyles from '@/scenes/tasks/shared/detailPopupChrome.module.css';
+import '@/scenes/risk-control/riskControlAmlAuditLogDetailPopupChrome.module.css';
 import {
   buildPaymentEngineCallbackErrorDetailSections,
   resolvePaymentEngineCallbackErrorDetailTabLabels,
@@ -59,7 +60,6 @@ import { resolveRiskControlAmlQueryRecordDetail } from '@/scenes/risk-control/ri
 import RiskControlAmlRecordDetailHeadline from '@/scenes/risk-control/RiskControlAmlRecordDetailHeadline.vue';
 import RiskControlAmlRecordDetailHeadlinePortal from '@/scenes/risk-control/RiskControlAmlRecordDetailHeadlinePortal.vue';
 import RiskControlAmlRecordDetailRiskProfileTabAppend from '@/scenes/risk-control/RiskControlAmlRecordDetailRiskProfileTabAppend.vue';
-import RiskControlAmlRecordDetailRiskTracePanel from '@/scenes/risk-control/RiskControlAmlRecordDetailRiskTracePanel.vue';
 import { riskControlAmlRecordDetailOverlayRegistry } from '@/scenes/risk-control/riskControlAmlRecordDetailOverlayContext';
 import { riskControlAmlDetailHostKey } from '@/scenes/risk-control/riskControlAmlDetailHostKey';
 import { riskControlAmlRecordDetailActionsKey } from '@/scenes/risk-control/riskControlAmlRecordDetailActionsKey';
@@ -329,10 +329,6 @@ const amlRecordDetail = computed(() => {
   return resolveRiskControlAmlQueryRecordDetail(props.detail, ui);
 });
 
-const amlRiskTraceTabActive = computed(
-  () => amlActiveTabKind.value === 'riskTrace',
-);
-
 const amlExceptionHandlingVisible = computed(() => {
   if (!props.detail || !isAmlRecordDetail.value) return false;
   if (amlActiveTabKind.value !== 'queryResult') return false;
@@ -351,10 +347,11 @@ const amlRiskProfileTabAppendVisible = computed(() => {
   return amlActiveTabKind.value === 'queryResult';
 });
 
-const amlRiskTracePanelDetail = computed(() => {
-  if (!amlRecordDetail.value || !amlRiskTraceTabActive.value) return null;
-  return amlRecordDetail.value;
-});
+const isAmlAuditLogDetailTab = computed(
+  () => isAmlRecordDetail.value && amlActiveTabKind.value === 'queryDetail',
+);
+
+const detailHostClass = computed(() => detailChromeStyles.detailHost);
 
 const headline = computed(() => {
   if (!props.detail) return '';
@@ -622,7 +619,11 @@ function onDetailClose() {
     v-model:open="popupOpen"
     @close="onPopupClosed"
   >
-    <div ref="detailHostRef" :class="detailChromeStyles.detailHost">
+    <div
+      ref="detailHostRef"
+      :class="detailHostClass"
+      :data-aml-audit-log-tab="isAmlAuditLogDetailTab ? '' : undefined"
+    >
       <EgDetail
         v-if="detail"
         v-model:active-tab="activeTab"
@@ -670,13 +671,6 @@ function onDetailClose() {
             :detail="amlRecordDetail"
             :show-success-panel="amlQueryResultPanelVisible"
             :show-exception-handling="amlExceptionHandlingVisible"
-          />
-          <RiskControlAmlRecordDetailRiskTracePanel
-            v-else-if="amlRiskTracePanelDetail"
-            :key="props.detail?.id ?? 'aml-risk-trace'"
-            :source-trace="amlRiskTracePanelDetail.sourceTrace"
-            :destination-trace="amlRiskTracePanelDetail.destinationTrace"
-            :service-provider="amlRiskTracePanelDetail.serviceProvider"
           />
         </template>
         <template v-if="showWaasTransactionRecordDetailToolbar" #toolbar>

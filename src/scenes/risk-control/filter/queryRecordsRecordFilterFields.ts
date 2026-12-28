@@ -8,7 +8,6 @@ import {
 } from '@eds/desktop-components';
 import { resolvePaymentEngineRecordRowCount } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import {
-  buildQueryRecordsCurrencyFilterOptions,
   buildQueryRecordsObjectFilterOptions,
   buildQueryRecordsProviderFilterOptions,
   buildQueryRecordsResultFilterOptions,
@@ -22,7 +21,6 @@ import {
 
 const QUERY_RECORDS_FILTER_FIELD_IDS: readonly QueryRecordsFilterFieldId[] = [
   'amlCollaborationNumber',
-  'amlCurrency',
   'amlWaasProject',
   'amlQueryResult',
   'amlServiceProvider',
@@ -48,14 +46,6 @@ function buildFieldCatalog(
       label: filterLabel(translate, 'amlCollaborationNumber'),
       kind: 'input',
       placeholder: FILTER_INPUT_PLACEHOLDER,
-    },
-    amlCurrency: {
-      id: 'amlCurrency',
-      label: filterLabel(translate, 'amlCurrency'),
-      kind: 'currency',
-      selectionMode: 'multi',
-      placeholder: FILTER_SELECT_PLACEHOLDER,
-      currencyOptions: buildQueryRecordsCurrencyFilterOptions(rowCount),
     },
     amlWaasProject: {
       id: 'amlWaasProject',

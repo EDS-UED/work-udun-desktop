@@ -48,21 +48,6 @@ const AML_MANUAL_QUERY_QA_SUBMIT: AmlManualQuerySubmitPayload = {
   directionId: 'inflow',
 };
 
-async function waitForManualQuerySubmitReady(
-  overlay: NonNullable<typeof riskControlAmlManualQueryOverlayRegistry.value>,
-) {
-  for (let attempt = 0; attempt < 80; attempt += 1) {
-    overlay.applyQaAddressQueryPreset?.();
-    if (overlay.getManualQueryCanSubmit?.()) {
-      return;
-    }
-    await nextTick();
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
-    });
-  }
-}
-
 function resolveAmlDetailTabIndex(
   row: ReturnType<typeof buildRiskControlRecordRows>[number],
   tabKind: RiskControlAmlRecordDetailTabKind,
@@ -125,7 +110,7 @@ export async function applyAmlChainalysisCounterpartyRiskTraceTabQa(
   if (!row) return;
   await applyAmlQueryRecordDetailQa(
     AML_CHAINALYSIS_QUERY_RECORD_ROW_INDEX,
-    resolveAmlDetailTabIndex(row, 'riskTrace'),
+    resolveAmlDetailTabIndex(row, 'queryResult'),
   );
   setAmlChainalysisCounterpartyRiskTraceQaKind(qaKind);
 }
@@ -222,7 +207,7 @@ export async function applyAmlManualQueryProgressPreviewQa() {
   overlay.applyShellDebugQueryProgressPreview(AML_MANUAL_QUERY_QA_SUBMIT);
 }
 
-async function applyAmlManualQuerySubmitConfirmPreviewQa(usesFreeQuota: boolean) {
+async function applyAmlManualQueryVerifyEntryPreviewQa(usesFreeQuota: boolean) {
   resetRiskControlQueryRecordsQaBaseline();
   teamAmlFreeRemainingQueries.value = usesFreeQuota
     ? TEAM_AML_FREE_REMAINING_QUERIES_DEFAULT
@@ -235,24 +220,18 @@ async function applyAmlManualQuerySubmitConfirmPreviewQa(usesFreeQuota: boolean)
 
   closeAllAnchoredTooltipsForShellDebugScenarioReset();
   overlay.openForm();
-  await nextTick();
+  overlay.applyQaAddressQueryPreset?.();
   await nextTick();
   await waitForMotionPageStackIdle();
-  await waitForManualQuerySubmitReady(overlay);
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve());
-    });
-  });
-  overlay.pulseSubmitConfirmPreview();
+  overlay.requestSubmit(AML_MANUAL_QUERY_QA_SUBMIT);
 }
 
 export async function applyAmlManualQuerySubmitConfirmWithFreeQuotaQa() {
-  await applyAmlManualQuerySubmitConfirmPreviewQa(true);
+  await applyAmlManualQueryVerifyEntryPreviewQa(true);
 }
 
 export async function applyAmlManualQuerySubmitConfirmNoFreeQuotaQa() {
-  await applyAmlManualQuerySubmitConfirmPreviewQa(false);
+  await applyAmlManualQueryVerifyEntryPreviewQa(false);
 }
 
 export async function applyAmlManualQueryOutcomeMockQa(outcome: AmlManualQueryOutcome) {

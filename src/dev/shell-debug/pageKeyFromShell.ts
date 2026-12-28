@@ -13,10 +13,15 @@ import {
   WAAS_ORDER_MODE_MENU_ITEMS,
   WAAS_SETTINGS_MENU_ITEM,
 } from '@/scenes/waas-project/waasMenuData';
+import { flattenModuleMenuPresetItemLabels } from '@/presets/module-menu/moduleMenuPresetHelpers';
 import {
+  DEVELOPER_ERROR_CALLBACK_WEBHOOK_PUSH_MENU_ITEM,
+  DEVELOPER_HISTORY_CALLBACK_WEBHOOK_PUSH_MENU_ITEM,
   DEFAULT_MANAGE_MENU_ITEM,
   MANAGE_SELECTABLE_MENU_ITEMS,
+  MANAGE_WEBHOOK_CONFIG_MENU_ITEM,
 } from '@/scenes/manage/manageMenuData';
+import { getUdunModuleMenuGroups } from '@eds/desktop-components';
 import {
   DEFAULT_RISK_CONTROL_MENU_ITEM,
   RISK_CONTROL_SELECTABLE_MENU_ITEMS,
@@ -121,6 +126,12 @@ function isManageNavLabel(raw: string | null): boolean {
   return normalized === 'Manage' || normalized === '管理';
 }
 
+function isDeveloperNavLabel(raw: string | null): boolean {
+  if (!raw) return false;
+  const normalized = normalizeModuleMenuLabel(raw);
+  return normalized === 'Developer' || normalized === '开发者';
+}
+
 function isRiskControlNavLabel(raw: string | null): boolean {
   if (!raw) return false;
   const normalized = normalizeModuleMenuLabel(raw);
@@ -184,6 +195,10 @@ const WAAS_MENU_ITEM_KEYS = [
 ] as const;
 
 const MANAGE_MENU_ITEM_KEYS = [...MANAGE_SELECTABLE_MENU_ITEMS] as readonly string[];
+
+const DEVELOPER_MENU_ITEM_KEYS = flattenModuleMenuPresetItemLabels(
+  getUdunModuleMenuGroups('Developer'),
+) as readonly string[];
 
 const RISK_CONTROL_MENU_ITEM_KEYS = [...RISK_CONTROL_SELECTABLE_MENU_ITEMS] as readonly string[];
 
@@ -275,6 +290,63 @@ function resolveManagePageKeyFromPreview(preview: Element): ShellPageKey | null 
 
   const menuItem = resolveManageMenuItemLabel(preview);
   return `Manage:${menuItem ?? DEFAULT_MANAGE_MENU_ITEM}`;
+}
+
+function resolveDeveloperMenuItemLabel(preview: Element): string | null {
+  const locale = readAppLocale();
+  const menuLabel = readFocusedModuleMenuLabel(preview);
+  if (menuLabel) {
+    return resolveEnglishCatalogMenuItem(menuLabel, locale, DEVELOPER_MENU_ITEM_KEYS);
+  }
+
+  const toolbarTitle = readDataListToolbarTitle(preview);
+  if (!toolbarTitle) return null;
+  return resolveEnglishCatalogMenuItem(toolbarTitle, locale, DEVELOPER_MENU_ITEM_KEYS);
+}
+
+/** UDun · Developer 下 Webhook 配置等与 Cregis Manage 同源 QA，pageKey 对齐 `Manage:*`。 */
+function resolveDeveloperMappedManagePageKey(
+  menuItem: string,
+  preview: Element,
+): ShellPageKey | null {
+  if (
+    menuItem === MANAGE_WEBHOOK_CONFIG_MENU_ITEM
+    || menuItem === 'Webhook Config'
+    || menuItem === 'Webhook Configuration'
+  ) {
+    return `Manage:${MANAGE_WEBHOOK_CONFIG_MENU_ITEM}`;
+  }
+
+  if (menuItem === 'Webhook Push') {
+    const crumb = readModuleMenuCrumbText(preview);
+    if (
+      crumb.includes('History Callback')
+      || crumb.includes('历史回调')
+    ) {
+      return `Manage:${DEVELOPER_HISTORY_CALLBACK_WEBHOOK_PUSH_MENU_ITEM}`;
+    }
+    return `Manage:${DEVELOPER_ERROR_CALLBACK_WEBHOOK_PUSH_MENU_ITEM}`;
+  }
+
+  return null;
+}
+
+function resolveDeveloperPageKeyFromPreview(preview: Element): ShellPageKey | null {
+  if (!isDeveloperNavLabel(readActiveNavModuleLabel(preview))) {
+    return null;
+  }
+
+  const menuItem = resolveDeveloperMenuItemLabel(preview);
+  if (!menuItem) {
+    return 'Developer:Payment Record';
+  }
+
+  const mappedManageKey = resolveDeveloperMappedManagePageKey(menuItem, preview);
+  if (mappedManageKey) {
+    return mappedManageKey;
+  }
+
+  return `Developer:${menuItem}`;
 }
 
 function resolveRiskControlMenuItemLabel(preview: Element): string | null {
@@ -418,6 +490,11 @@ export function resolvePageKeyFromDom(): ShellPageKey {
     return managePageKey;
   }
 
+  const developerPageKey = resolveDeveloperPageKeyFromPreview(preview);
+  if (developerPageKey) {
+    return developerPageKey;
+  }
+
   const riskControlPageKey = resolveRiskControlPageKeyFromPreview(preview);
   if (riskControlPageKey) {
     return riskControlPageKey;
@@ -483,9 +560,17 @@ export function resolveShellPageDisplayName(
     module === 'Payment Engine'
     || module === 'WaaS'
     || module === 'Manage'
+    || module === 'Developer'
     || module === 'Risk Control'
     || module === 'Wallet'
   ) {
+    if (
+      pageKey === `Manage:${MANAGE_WEBHOOK_CONFIG_MENU_ITEM}`
+      || page === MANAGE_WEBHOOK_CONFIG_MENU_ITEM
+      || page === 'Webhook Config'
+    ) {
+      return ui('Webhook Config');
+    }
     return ui(page);
   }
 

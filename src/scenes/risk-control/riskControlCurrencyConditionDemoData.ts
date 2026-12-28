@@ -69,3 +69,23 @@ export function mergeRiskControlCurrencyConditions(
     ...RISK_CONTROL_CURRENCY_CONDITION_HIDDEN.map((entry) => ({ ...entry })),
   ];
 }
+
+/** 自动规则种子 / 缺省详情：币种为必填，演示至少一条阈值条件。 */
+export function resolveAutoRuleSeedCurrencyConditions(rowIndex: number): {
+  currencyConditions: RiskControlCurrencyCondition[];
+  hiddenCurrencyConditionCount: number;
+} {
+  const template =
+    RISK_CONTROL_CURRENCY_CONDITION_SHOWCASE[
+      rowIndex % RISK_CONTROL_CURRENCY_CONDITION_SHOWCASE.length
+    ]!;
+  const amountPresets = ['1,111', '1,000,000', '10,000', '800,000', '500,000'];
+  const currencyConditions = [
+    {
+      ...template,
+      thresholdAmount: amountPresets[rowIndex % amountPresets.length]!,
+    },
+  ];
+  const hiddenCurrencyConditionCount = rowIndex % 5 === 2 ? 3 : 0;
+  return { currencyConditions, hiddenCurrencyConditionCount };
+}

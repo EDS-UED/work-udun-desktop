@@ -110,6 +110,10 @@ export function buildAutoRuleDetailSnapshotFromDraft(
       draft.exceptionHandlerMemberIds.length > 0
         ? [...draft.exceptionHandlerMemberIds]
         : undefined,
+    inflowAddressTypeIds:
+      direction === 'inflow' ? [...draft.inflowAddressTypeIds] : undefined,
+    inflowDisableAddressOnRisk:
+      direction === 'inflow' ? draft.inflowDisableAddressOnRisk : undefined,
   };
 }
 
