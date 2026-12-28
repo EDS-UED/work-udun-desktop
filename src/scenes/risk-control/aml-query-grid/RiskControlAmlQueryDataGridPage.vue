@@ -40,7 +40,6 @@ import {
   toRiskControlAmlQueryGridItem,
 } from './riskControlAmlQueryDataGridColumns';
 import RiskControlAmlQueryGridEntityCell from './RiskControlAmlQueryGridEntityCell.vue';
-import RiskControlAmlQueryGridInitiatorCell from './RiskControlAmlQueryGridInitiatorCell.vue';
 import styles from './riskControlAmlQueryDataGridPage.module.css';
 
 const props = defineProps<{
@@ -324,11 +323,6 @@ onBeforeUnmount(() => {
             >
               <template #cell-entity="{ row }">
                 <RiskControlAmlQueryGridEntityCell
-                  :row="riskControlAmlQueryGridSourceRow(row)"
-                />
-              </template>
-              <template #cell-initiator="{ row }">
-                <RiskControlAmlQueryGridInitiatorCell
                   :row="riskControlAmlQueryGridSourceRow(row)"
                 />
               </template>

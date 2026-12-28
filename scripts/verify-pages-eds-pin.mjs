@@ -70,4 +70,37 @@ if (presetsShow.status === 0 && presetsShow.stdout.includes("titleIcon: 'eds-hie
   }
 }
 
-console.log(`verify-pages-eds-pin: ok (${pinSha.slice(0, 7)} has headline-main)`);
+const remoteMain = spawnSync('git', ['rev-parse', 'origin/main'], {
+  cwd: edsRoot,
+  encoding: 'utf8',
+});
+if (remoteMain.status !== 0) {
+  fail('无法读取 ../eds-desktop origin/main（请先 git fetch origin main）');
+}
+const remoteMainSha = remoteMain.stdout.trim();
+if (pinSha !== remoteMainSha) {
+  fail(
+    `Pages eds pin ${pinSha} 须等于远程 eds-desktop main HEAD ${remoteMainSha}（本地 alias 用工作区 EDS，pin 落后会导致 Pages 菜单/组件与 4175 不一致）`,
+  );
+}
+
+const menuPresetsPath = 'packages/components/src/organisms/module-menu/moduleMenuPresets.ts';
+const menuShow = spawnSync('git', ['show', `${pinSha}:${menuPresetsPath}`], {
+  cwd: edsRoot,
+  encoding: 'utf8',
+});
+if (menuShow.status !== 0) {
+  fail(`无法在 ../eds-desktop 读取 pin ${pinSha} 的 moduleMenuPresets.ts`);
+}
+if (
+  !menuShow.stdout.includes("label: 'Webhook Config'")
+  || !menuShow.stdout.includes("label: 'Webhook Push'")
+) {
+  fail(
+    `Pages eds pin ${pinSha} 的 UDun Developer 菜单缺少 Webhook Config / Webhook Push（与本地 EDS 不一致）`,
+  );
+}
+
+console.log(
+  `verify-pages-eds-pin: ok (${pinSha.slice(0, 7)} = origin/main, headline-main, Udun Webhook menus)`,
+);

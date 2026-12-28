@@ -10,6 +10,7 @@ import {
   parseExpiryCountdownTotal,
 } from '../shared/expiryCountdownUtils';
 import styles from './TasksListFieldGeneralStructure.module.css';
+import TasksListFieldPrimaryOverflowText from './TasksListFieldPrimaryOverflowText.vue';
 
 const props = defineProps<{
   customize: Record<string, unknown>;
@@ -124,6 +125,20 @@ const initiatorPrimaryTooltipText = computed(() =>
 const initiatorPrimaryDisplayText = computed(() =>
   showInitiatorEmailTooltip.value ? primaryDisplayText.value : undefined,
 );
+const primaryOverflowCopyValue = computed(() =>
+  String(props.customize.primaryOverflowCopyValue ?? '').trim(),
+);
+const primaryLineTooltipText = computed(() => {
+  const overflowTip = String(props.customize.primaryOverflowTooltip ?? '').trim();
+  if (primaryOverflowCopyValue.value && overflowTip) return overflowTip;
+  return initiatorPrimaryTooltipText.value;
+});
+const primaryLineDisplayText = computed(() => {
+  if (primaryOverflowCopyValue.value) {
+    return value.value.trim() || primaryDisplayText.value;
+  }
+  return initiatorPrimaryDisplayText.value;
+});
 const avatarDisplayName = primaryDisplayText;
 const avatarInitialsOverride = computed(() => {
   const explicit = String(props.customize.avatarInitials ?? '').trim();
@@ -238,9 +253,11 @@ const hashLikeMinWidthStyle = computed(() => {
             :class="styles.avatar"
           />
           <div :class="styles.titleTextSlot">
-            <EgListFieldOverflowText
-              :text="initiatorPrimaryTooltipText"
-              :display-text="initiatorPrimaryDisplayText"
+            <TasksListFieldPrimaryOverflowText
+              :tooltip-text="primaryLineTooltipText"
+              :display-text="primaryLineDisplayText"
+              :show-copy="Boolean(primaryOverflowCopyValue)"
+              :copy-value="primaryOverflowCopyValue"
               variant="primary"
               :tooltip-trigger="tooltipTrigger"
             />
@@ -330,9 +347,11 @@ const hashLikeMinWidthStyle = computed(() => {
           :class="styles.avatar"
         />
         <div :class="styles.titleTextSlot">
-          <EgListFieldOverflowText
-            :text="initiatorPrimaryTooltipText"
-            :display-text="initiatorPrimaryDisplayText"
+          <TasksListFieldPrimaryOverflowText
+            :tooltip-text="primaryLineTooltipText"
+            :display-text="primaryLineDisplayText"
+            :show-copy="Boolean(primaryOverflowCopyValue)"
+            :copy-value="primaryOverflowCopyValue"
             variant="primary"
             :tooltip-trigger="tooltipTrigger"
           />
@@ -366,9 +385,11 @@ const hashLikeMinWidthStyle = computed(() => {
             :color-seed="avatarColorSeed"
             :class="styles.avatar"
           />
-          <EgListFieldOverflowText
-            :text="initiatorPrimaryTooltipText"
-            :display-text="initiatorPrimaryDisplayText"
+          <TasksListFieldPrimaryOverflowText
+            :tooltip-text="primaryLineTooltipText"
+            :display-text="primaryLineDisplayText"
+            :show-copy="Boolean(primaryOverflowCopyValue)"
+            :copy-value="primaryOverflowCopyValue"
             variant="primary"
             :tooltip-trigger="tooltipTrigger"
           />
@@ -446,9 +467,11 @@ const hashLikeMinWidthStyle = computed(() => {
             :class="styles.avatar"
           />
           <div :class="styles.titleTextSlot">
-            <EgListFieldOverflowText
-              :text="initiatorPrimaryTooltipText"
-              :display-text="initiatorPrimaryDisplayText"
+            <TasksListFieldPrimaryOverflowText
+              :tooltip-text="primaryLineTooltipText"
+              :display-text="primaryLineDisplayText"
+              :show-copy="Boolean(primaryOverflowCopyValue)"
+              :copy-value="primaryOverflowCopyValue"
               variant="primary"
               :tooltip-trigger="tooltipTrigger"
             />

@@ -17,7 +17,9 @@ const customize = computed(() => {
     || formatWebhookCreatorDisplay(name, email);
 
   return {
-    value: display,
+    value: name,
+    primaryOverflowTooltip: display,
+    primaryOverflowCopyValue: email,
     secondaryValue: props.row.createdAt,
     initiatorIconKind: 'avatar',
     lineLayout: 'double',
