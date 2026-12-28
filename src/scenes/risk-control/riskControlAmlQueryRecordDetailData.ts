@@ -485,15 +485,13 @@ function buildDemoReviewLog(
 ): RiskControlAmlReviewLog {
   const reviewerNames = ['Mia Zhang', 'Alex Chen', 'Jordan Lee'] as const;
   const reviewerEmails = [
-    'mia.zhang@udun.com',
-    'alex.chen@udun.com',
-    'jordan.lee@gmail.com',
+    maskDisplayEmail('mia.zhang@udun.com'),
+    maskDisplayEmail('alex.chen@udun.com'),
+    maskDisplayEmail('jordan.lee@gmail.com'),
   ] as const;
   const reviewerIndex = rowIndex % reviewerNames.length;
   const reviewerName = reviewerNames[reviewerIndex] ?? reviewerNames[0]!;
-  const reviewerEmailMasked = maskDisplayEmail(
-    reviewerEmails[reviewerIndex] ?? reviewerEmails[0]!,
-  );
+  const reviewerEmailMasked = reviewerEmails[reviewerIndex] ?? reviewerEmails[0]!;
   const reviewedAt = resolveDemoReviewedAt(rowIndex, queryTimeDisplay);
 
   let riskLevelAfterKey = 'Safe';

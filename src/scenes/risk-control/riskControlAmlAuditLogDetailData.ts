@@ -23,9 +23,9 @@ export type RiskControlAmlAuditLogDetail = {
 };
 
 const DEMO_ALERT_RECIPIENTS = [
-  { name: 'GGQ', email: 'ggq@gmail.com' },
-  { name: 'Mia Zhang', email: 'mia.zhang@udun.com' },
-  { name: 'Alex Chen', email: 'alex.chen@udun.com' },
+  { name: 'GGQ', emailMasked: maskDisplayEmail('ggq@gmail.com') },
+  { name: 'Mia Zhang', emailMasked: maskDisplayEmail('mia.zhang@udun.com') },
+  { name: 'Alex Chen', emailMasked: maskDisplayEmail('alex.chen@udun.com') },
 ] as const;
 
 function formatAuditRuleNumber(ruleNumber: string): string {
@@ -117,6 +117,6 @@ export function resolveRiskControlAmlAuditLogDetail(
       || 'https://merchant.example.com/webhooks/aml',
     alertRecipientName: alertRecipient.name,
     alertRecipientAvatarName: alertRecipient.name,
-    alertRecipientEmailMasked: maskDisplayEmail(alertRecipient.email),
+    alertRecipientEmailMasked: alertRecipient.emailMasked,
   };
 }
