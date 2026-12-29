@@ -23,8 +23,6 @@ import {
   INFLOW_TRIGGER_TYPE_OPTIONS,
   isInflowTriggerTypeKey,
 } from './riskControlAutoRuleInflowTriggerOptions';
-import { INFLOW_ADDRESS_TYPE_OPTIONS } from './riskControlAutoRuleInflowAddressTypeOptions';
-
 const RISK_ALERT_IN_APP = 'In-app notification';
 import {
   joinManualOutflowWalletLabels,
@@ -92,7 +90,6 @@ function resolveStatusToggleConfirmMessage(
 }
 
 function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormDraft {
-  const allInflowAddressTypeIds = INFLOW_ADDRESS_TYPE_OPTIONS.map((option) => option.id);
   return {
     direction,
     ruleName: '',
@@ -100,7 +97,7 @@ function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormD
     scopeTarget: '',
     scopeWalletIds: [],
     currencyEntries: [],
-    inflowAddressTypeIds: direction === 'inflow' ? [...allInflowAddressTypeIds] : [],
+    inflowAddressTypeIds: [],
     inflowDisableAddressOnRisk: false,
     skipWhitelist: true,
     skipInternal: true,

@@ -49,10 +49,11 @@ export function inflowAddressTypeTriggerLabel(
   translate: (key: string) => string,
 ): string {
   if (!ids.length) return translate('Please Select');
-  if (isAllInflowAddressTypesSelected(ids)) return translate('All');
   const labels = ids
+    .filter(isInflowAddressTypeOptionId)
     .map((id) => inflowAddressTypeLabelForId(id, translate))
     .filter(Boolean);
+  if (labels.length === 0) return translate('Please Select');
   if (labels.length <= 2) return labels.join('、');
   return `${labels[0]} +${labels.length - 1}`;
 }
