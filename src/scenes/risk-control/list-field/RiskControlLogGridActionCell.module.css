@@ -1,9 +1,5 @@
 .actionCell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  gap: var(--spacing-05);
+  composes: actionCell from '@eds/desktop-components/organisms/data-grid/DataGrid.module.css';
 }
 
 .placeholder {

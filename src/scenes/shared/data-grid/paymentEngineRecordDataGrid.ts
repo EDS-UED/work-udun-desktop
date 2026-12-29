@@ -295,7 +295,7 @@ const DATA_GRID_ACTION_COLUMN_RESERVE_PX = 72;
 export function expandDeveloperWebhookPushNameColumn(
   columns: DataGridColumn[],
   containerWidth: number,
-  options?: { reserveActionColumn?: boolean },
+  options?: { reserveActionColumn?: boolean; actionColumnWidth?: number },
 ): DataGridColumn[] {
   if (!Number.isFinite(containerWidth) || containerWidth <= 0) return columns;
   const hasName = columns.some((column) => column.key === 'webhookPushName');
@@ -311,7 +311,9 @@ export function expandDeveloperWebhookPushNameColumn(
     fixedWidth += column.width && column.width > 0 ? column.width : DATA_GRID_COLUMN_WIDTH.custom;
   }
   if (options?.reserveActionColumn && !columns.some((column) => column.type === 'action')) {
-    fixedWidth += DATA_GRID_ACTION_COLUMN_RESERVE_PX;
+    fixedWidth += options.actionColumnWidth && options.actionColumnWidth > 0
+      ? options.actionColumnWidth
+      : DATA_GRID_ACTION_COLUMN_RESERVE_PX;
   }
 
   const nameWidth = Math.max(

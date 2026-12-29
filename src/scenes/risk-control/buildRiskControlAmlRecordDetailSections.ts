@@ -100,31 +100,21 @@ function buildAmlAuditServiceProviderItem(
   };
 }
 
+/** 网络已在金额行展示；空 tag 覆盖 sender / receiver 变体默认标签。 */
 function buildAmlAuditAddressApplyItem(
   variant: 'receiver' | 'sender',
   options: {
     key: string;
     title: string;
     value: string;
-    networkLabel: string;
   },
 ): DetailItemData {
-  const networkTag = options.networkLabel.trim();
-  return {
-    ...createDetailApplyItemRow(variant, {
-      key: options.key,
-      title: options.title,
-      value: options.value,
-      tag: networkTag,
-    }),
-    ...(networkTag
-      ? {
-          tagBeforeValue: false,
-          tagFamily: 'system' as const,
-          tagSystemType: 'stroke-subtle' as const,
-        }
-      : {}),
-  };
+  return createDetailApplyItemRow(variant, {
+    key: options.key,
+    title: options.title,
+    value: options.value,
+    tag: '',
+  });
 }
 
 function buildAmlAuditQueryResultRiskRatingItem(
@@ -233,13 +223,11 @@ function buildAmlAuditLogDetailSections(
       key: 'aml-audit-transaction-sender',
       title: translate('Sender'),
       value: detail.senderAddress,
-      networkLabel: detail.networkLabel,
     }),
     buildAmlAuditAddressApplyItem('receiver', {
       key: 'aml-audit-transaction-receiver',
       title: translate('Receiver'),
       value: detail.targetValue,
-      networkLabel: detail.networkLabel,
     }),
     createDetailApplyItemRow('txid', {
       key: 'aml-audit-transaction-hash',
@@ -311,7 +299,6 @@ function buildAmlAuditLogDetailSections(
           key: 'aml-audit-risk-handling-address',
           title: translate('Address'),
           value: audit.riskHandlingAddress,
-          networkLabel: detail.networkLabel,
         })
       : createDetailApplyItemRow('text', {
           key: 'aml-audit-risk-handling-address',

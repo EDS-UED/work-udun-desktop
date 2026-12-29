@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DataGridItem, DataListBatchActionResult } from '@eds/desktop-components';
+import dataGridStyles from '@eds/desktop-components/organisms/data-grid/DataGrid.module.css';
 import { useAppI18n } from '@/composables/useAppI18n';
 import AppSceneDataGrid from '@/scenes/shared/data-grid/AppSceneDataGrid.vue';
 import {
@@ -71,13 +72,17 @@ function developerWebhookPushSourceRow(item: DataGridItem): PaymentEngineRecordR
 const selectedKeys = ref<string[]>([]);
 const listHostRef = ref<HTMLElement | null>(null);
 const gridHostWidth = ref(0);
+const actionColumnWidth = ref(0);
 let gridHostResizeObserver: ResizeObserver | undefined;
+let actionColumnResizeObserver: ResizeObserver | undefined;
+let observedActionHeader: HTMLElement | null = null;
 
 const gridColumns = computed(() => {
   const base = buildPaymentEngineDataGridColumns(props.columns, ui, props.menuItem);
   if (isDeveloperWebhookPushGridMenuItem(props.menuItem)) {
     return expandDeveloperWebhookPushNameColumn(base, gridHostWidth.value, {
       reserveActionColumn: showActionColumn.value,
+      actionColumnWidth: actionColumnWidth.value,
     });
   }
   if (isLogsGrid.value) {
@@ -121,7 +126,32 @@ watch(
   },
 );
 
+/** EgDataGrid 操作列按内容自适应；名称列余宽按实测操作列宽预留。 */
+function syncActionColumnWidth() {
+  const header = isDeveloperWebhookPushGrid.value && showActionColumn.value
+    ? listHostRef.value?.querySelector<HTMLElement>(`thead .${dataGridStyles.actionColumn}`) ?? null
+    : null;
+  if (header !== observedActionHeader) {
+    actionColumnResizeObserver?.disconnect();
+    observedActionHeader = header;
+    if (header && typeof ResizeObserver !== 'undefined') {
+      actionColumnResizeObserver ??= new ResizeObserver(syncActionColumnWidth);
+      actionColumnResizeObserver.observe(header);
+    }
+  }
+  actionColumnWidth.value = header ? Number.parseFloat(header.style.width) || 0 : 0;
+}
+
+watch(
+  () => [props.menuItem, showActionColumn.value, props.rows, props.initing] as const,
+  () => {
+    void nextTick(syncActionColumnWidth);
+  },
+  { flush: 'post' },
+);
+
 onMounted(() => {
+  syncActionColumnWidth();
   const host = listHostRef.value;
   if (!host || typeof ResizeObserver === 'undefined') return;
   gridHostResizeObserver = new ResizeObserver((entries) => {
@@ -135,6 +165,9 @@ onMounted(() => {
 onBeforeUnmount(() => {
   gridHostResizeObserver?.disconnect();
   gridHostResizeObserver = undefined;
+  actionColumnResizeObserver?.disconnect();
+  actionColumnResizeObserver = undefined;
+  observedActionHeader = null;
 });
 
 function onGridRowClick(item: DataGridItem) {
