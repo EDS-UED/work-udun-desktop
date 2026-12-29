@@ -36,11 +36,20 @@ export function joinInflowAddressTypeLabels(
     .join('、');
 }
 
+function isAllInflowAddressTypesSelected(ids: readonly string[]): boolean {
+  const normalized = ids.filter((id) => isInflowAddressTypeOptionId(id));
+  return (
+    normalized.length === INFLOW_ADDRESS_TYPE_OPTIONS.length
+    && INFLOW_ADDRESS_TYPE_OPTIONS.every((option) => normalized.includes(option.id))
+  );
+}
+
 export function inflowAddressTypeTriggerLabel(
   ids: readonly string[],
   translate: (key: string) => string,
 ): string {
   if (!ids.length) return translate('Please Select');
+  if (isAllInflowAddressTypesSelected(ids)) return translate('All');
   const labels = ids
     .map((id) => inflowAddressTypeLabelForId(id, translate))
     .filter(Boolean);
@@ -64,6 +73,7 @@ export function formatInflowAddressTypeDetailValue(
       ? INFLOW_ADDRESS_TYPE_OPTIONS.map((option) => option.id)
       : ids.filter((id) => isInflowAddressTypeOptionId(id));
   if (resolved.length === 0) return emptyPlaceholder;
+  if (isAllInflowAddressTypesSelected(resolved)) return translate('All');
   return joinInflowAddressTypeLabels(resolved, translate);
 }
 

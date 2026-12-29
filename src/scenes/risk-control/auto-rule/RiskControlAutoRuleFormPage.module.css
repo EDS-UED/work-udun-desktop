@@ -92,7 +92,7 @@
   width: 100%;
   min-width: 0;
   padding: var(--spacing-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--spacing-1-5);
   background: var(--box-page);
   box-sizing: border-box;
 }

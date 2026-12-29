@@ -8,6 +8,7 @@ export function applyDetailCurrencyExpand(
   sections: DetailSectionData[],
   expandedKeys: ReadonlySet<string>,
   expandedValueEntriesByKey: ReadonlyMap<string, DetailItemValueEntry[]>,
+  collapseLabel: string,
 ): DetailSectionData[] {
   if (expandedKeys.size === 0) {
     return sections;
@@ -25,7 +26,7 @@ export function applyDetailCurrencyExpand(
         return item;
       }
 
-      return expandCurrencyItem(item, entries);
+      return expandCurrencyItem(item, entries, collapseLabel);
     }),
   }));
 }
@@ -33,12 +34,13 @@ export function applyDetailCurrencyExpand(
 function expandCurrencyItem(
   item: DetailItemData,
   entries: DetailItemValueEntry[],
+  collapseLabel: string,
 ): DetailItemData {
   return {
     ...item,
     addressLayout: 'multi-expanded',
     addressCount: entries.length,
-    addressViewMoreLabel: undefined,
+    addressViewMoreLabel: collapseLabel,
     valueEntries: entries.map((entry, index) => ({
       ...entry,
       dashed: index < entries.length - 1,

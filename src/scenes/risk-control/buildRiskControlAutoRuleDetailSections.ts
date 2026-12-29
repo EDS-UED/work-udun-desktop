@@ -165,7 +165,7 @@ function buildInflowDepositMethodItem(
   return {
     ...createDetailApplyItemRow('text', {
       key: 'auto-rule-inflow-trigger-type',
-      title: translate('Deposit Method'),
+      title: translate('Screening Direction'),
       value: translate(
         isInflowTriggerTypeKey(detail.withdrawalTypeKey ?? '')
           ? (detail.withdrawalTypeKey ?? 'Screen inflow funds')
@@ -268,14 +268,14 @@ export function buildRiskControlAutoRuleDetailSections(
       valueSymbolAvatarName: detail.creatorAvatarName,
       valueSecondary: detail.creatorEmailMasked,
     }),
-    ...(detail.direction === 'inflow'
-      ? [buildInflowDepositMethodItem(detail, translate)]
-      : []),
     createDetailApplyItemRow('time', {
       key: 'auto-rule-created-at',
       title: translate('Creation Time'),
       value: detail.createdAt,
     }),
+    ...(detail.direction === 'inflow'
+      ? [buildInflowDepositMethodItem(detail, translate)]
+      : []),
   ];
 
   const triggerItems: DetailItemData[] = detail.direction === 'outflow'

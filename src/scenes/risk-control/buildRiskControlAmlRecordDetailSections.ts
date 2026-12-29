@@ -169,7 +169,7 @@ function buildAmlAuditQueryResultRiskScoreItem(
   return {
     ...createDetailApplyItemRow('text', {
       key: 'aml-audit-query-result-risk-score',
-      title: translate('Score'),
+      title: translate('Risk Score'),
       value,
     }),
     titleIcon: 'eds-pentagram',
@@ -362,17 +362,7 @@ function buildAmlAuditLogDetailSections(
     createAmlAuditPersonRow(
       {
         key: 'aml-audit-risk-alert-inapp',
-        title: translate('In-app notification'),
-        value: audit.alertRecipientName,
-        valueSymbolAvatarName: audit.alertRecipientAvatarName,
-        valueSecondary: audit.alertRecipientEmailMasked,
-      },
-      'eds-user-notification',
-    ),
-    createAmlAuditPersonRow(
-      {
-        key: 'aml-audit-risk-alert-email',
-        title: translate('Email notification'),
+        title: translate('Auto rule recipient field label'),
         value: audit.alertRecipientName,
         valueSymbolAvatarName: audit.alertRecipientAvatarName,
         valueSecondary: audit.alertRecipientEmailMasked,

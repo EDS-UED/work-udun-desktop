@@ -27,8 +27,8 @@ import {
 import { formatDataListTimeColumnTitle } from '@/scenes/shared/dataListTimeLabelKeys';
 import { autoRuleListScopeDisplayText } from '@/scenes/risk-control/auto-rule/formatAutoRuleListScopeDisplay';
 
-/** 开发者 Webhook 推送 · 推送方式列（自名称 / 事件列合计让出 88px）。 */
-const DEVELOPER_WEBHOOK_PUSH_METHOD_COLUMN_WIDTH = 88;
+/** 开发者 Webhook 推送 · 推送方式列（自名称 / 事件列合计让出 128px）。 */
+const DEVELOPER_WEBHOOK_PUSH_METHOD_COLUMN_WIDTH = 128;
 const DEVELOPER_WEBHOOK_PUSH_EVENT_WIDTH_SHARE_FOR_METHOD = 44;
 
 /** 开发者 Webhook 推送 · 事件 / 状态列宽偏移（名称列吸收余宽，等价于名称 ± 对应合计）。 */
@@ -37,7 +37,7 @@ const DEVELOPER_WEBHOOK_PUSH_HISTORY_EVENT_WIDTH =
   DATA_GRID_COLUMN_WIDTH.custom
   + 50
   - DEVELOPER_WEBHOOK_PUSH_EVENT_WIDTH_SHARE_FOR_METHOD;
-const DEVELOPER_WEBHOOK_PUSH_HISTORY_STATUS_WIDTH = DATA_GRID_COLUMN_WIDTH.status + 50;
+const DEVELOPER_WEBHOOK_PUSH_HISTORY_STATUS_WIDTH = DATA_GRID_COLUMN_WIDTH.status + 30;
 
 function resolveDeveloperWebhookPushEventColumnWidth(menuItem?: string): number {
   if (isDeveloperErrorCallbackWebhookPushMenuItem(menuItem ?? '')) {

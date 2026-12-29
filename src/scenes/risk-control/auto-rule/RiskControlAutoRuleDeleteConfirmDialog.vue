@@ -50,7 +50,7 @@ function onCancel() {
   >
     <EgDialog
       type="standard"
-      :title="ui('Warm reminder')"
+      :title="ui('Delete Rule')"
       :secondary-text="ui('Auto rule delete confirm message')"
       :show-secondary-text="true"
     >

@@ -162,7 +162,7 @@ const WEBHOOK_PUSH_DEVELOPER_GRID_PUSH_METHOD: PaymentEngineRecordPageConfig['co
   {
     key: 'webhookPushMethod',
     labelKey: 'Push Method',
-    minWidth: '88px',
+    minWidth: '128px',
     align: 'center',
     displayOrder: 3,
     flexGrow: false,

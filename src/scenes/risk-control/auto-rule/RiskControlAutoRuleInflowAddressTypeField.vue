@@ -9,7 +9,9 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import {
   INFLOW_ADDRESS_TYPE_OPTIONS,
+  type InflowAddressTypeOptionId,
   inflowAddressTypeTriggerLabel,
+  isInflowAddressTypeOptionId,
 } from './riskControlAutoRuleInflowAddressTypeOptions';
 import styles from './RiskControlAutoRuleFormPage.module.css';
 
@@ -26,6 +28,25 @@ const { ui } = useAppI18n();
 const triggerLabel = computed(() =>
   inflowAddressTypeTriggerLabel(props.modelValue, ui),
 );
+
+const allOptionIds: InflowAddressTypeOptionId[] = INFLOW_ADDRESS_TYPE_OPTIONS.map(
+  (option) => option.id,
+);
+
+const selectAllChecked = computed(
+  () =>
+    allOptionIds.length > 0
+    && allOptionIds.every((id) => props.modelValue.includes(id)),
+);
+
+const selectAllIndeterminate = computed(() => {
+  const selectedCount = props.modelValue.filter(isInflowAddressTypeOptionId).length;
+  return selectedCount > 0 && selectedCount < allOptionIds.length;
+});
+
+function onSelectAllToggle() {
+  emit('update:modelValue', selectAllChecked.value ? [] : [...allOptionIds]);
+}
 
 function setChecked(id: string, checked: boolean) {
   const next = new Set(props.modelValue);
@@ -68,6 +89,16 @@ function onRowClick(id: string) {
         :show-add="false"
         :show-divider="false"
       >
+        <EgFlotationMenuItem
+          key="inflow-address-type-all"
+          box-type="text"
+          :label="ui('All')"
+          :show-checkbox="true"
+          :checked="selectAllChecked"
+          :checkbox-indeterminate="selectAllIndeterminate"
+          @click="onSelectAllToggle"
+          @update:checked="onSelectAllToggle"
+        />
         <EgFlotationMenuItem
           v-for="option in INFLOW_ADDRESS_TYPE_OPTIONS"
           :key="option.id"

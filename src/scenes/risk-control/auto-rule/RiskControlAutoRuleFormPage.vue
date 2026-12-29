@@ -10,6 +10,7 @@ import {
   EgInput,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
+import { translateUiText } from '@/i18n/translateUiText';
 import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateModeCard.vue';
 import type { RiskControlAutoRuleFormDraft, RiskControlAutoRuleFormMode } from './useRiskControlAutoRuleFlow';
 import {
@@ -75,7 +76,7 @@ const emit = defineEmits<{
   submit: [];
 }>();
 
-const { ui } = useAppI18n();
+const { ui, locale } = useAppI18n();
 
 const ruleNameBlurred = ref(false);
 const ruleNameFocused = ref(false);
@@ -132,16 +133,22 @@ const riskAlertRecipientsHintKey = computed(() =>
     : 'Auto rule risk alert recipients inflow hint',
 );
 
-const riskScoreThresholdHintPrefixKey = computed(() =>
-  isOutflow.value
-    ? 'Auto rule risk score threshold hint prefix'
-    : 'Auto rule risk score threshold hint prefix inflow',
+const riskScoreThresholdHintPrefixText = computed(() =>
+  translateUiText(
+    locale.value,
+    isOutflow.value
+      ? 'Auto rule risk score threshold hint prefix'
+      : 'Auto rule risk score threshold hint prefix inflow',
+  ),
 );
 
-const riskScoreThresholdHintSuffixKey = computed(() =>
-  isOutflow.value
-    ? 'Auto rule risk score threshold hint suffix'
-    : 'Auto rule risk score threshold hint suffix inflow',
+const riskScoreThresholdHintSuffixText = computed(() =>
+  translateUiText(
+    locale.value,
+    isOutflow.value
+      ? 'Auto rule risk score threshold hint suffix'
+      : 'Auto rule risk score threshold hint suffix inflow',
+  ),
 );
 
 const chainalysisRiskLevelHintKey = computed(() =>
@@ -151,6 +158,9 @@ const chainalysisRiskLevelHintKey = computed(() =>
 );
 
 function riskAlertRecipientsValid(draft: RiskControlAutoRuleFormDraft): boolean {
+  if (draft.direction === 'inflow') {
+    return draft.riskAlertInAppRecipientIds.length > 0;
+  }
   if (draft.riskAlertRecipientKeys.length === 0) return false;
   if (
     draft.riskAlertRecipientKeys.includes(RISK_ALERT_IN_APP)
@@ -823,9 +833,9 @@ defineExpose({
                   {{ ui(chainalysisRiskLevelHintKey) }}
                 </template>
                 <template v-else>
-                  {{ ui(riskScoreThresholdHintPrefixKey) }}
+                  {{ riskScoreThresholdHintPrefixText }}
                   <span :class="styles.riskScoreThresholdHintValue">{{ riskScoreThresholdHintValue }}</span>
-                  {{ ui(riskScoreThresholdHintSuffixKey) }}
+                  {{ riskScoreThresholdHintSuffixText }}
                 </template>
               </p>
               <EgFormSubmission
@@ -929,6 +939,27 @@ defineExpose({
               />
             </div>
             <div
+              v-if="!isOutflow"
+              :class="styles.fieldBlockContent"
+            >
+              <RiskControlAutoRuleRecipientPicker
+                :show-title="false"
+                :model-value="localDraft.riskAlertInAppRecipientIds"
+                @update:model-value="
+                  (value) =>
+                    patchDraft({
+                      riskAlertRecipientKeys: localDraft.riskAlertRecipientKeys.includes(
+                        RISK_ALERT_IN_APP,
+                      )
+                        ? localDraft.riskAlertRecipientKeys
+                        : [...localDraft.riskAlertRecipientKeys, RISK_ALERT_IN_APP],
+                      riskAlertInAppRecipientIds: value,
+                    })
+                "
+              />
+            </div>
+            <div
+              v-else
               :class="[styles.fieldBlockContent, styles.fieldBlockContentOptionCards]"
             >
               <div :class="styles.optionCardGroup">

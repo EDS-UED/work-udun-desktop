@@ -231,7 +231,7 @@ function buildRows(menuItem: string, count: number) {
   >
     <template #module-stack-create>
       <RiskControlAmlManualQueryPageShell
-        :title="ui('AML Query')"
+        :title="ui('Manual Query')"
         :confirm-label="ui('Confirm')"
         :can-submit="amlManualQueryCanSubmit"
         :content-revision="amlManualQueryContentRevision"

@@ -582,6 +582,7 @@ const sections = computed(() => {
         result,
         expandedDetailItemKeys.value,
         expandedEntriesByKey,
+        ui('Collapse'),
       );
     }
   }
@@ -604,7 +605,10 @@ const sections = computed(() => {
 
 function onItemValueLinkClick(key: string) {
   if (key === AUTO_RULE_CURRENCIES_ITEM_KEY || key === LOG_CURRENCIES_ITEM_KEY) {
-    expandedDetailItemKeys.value = new Set([key]);
+    const next = new Set(expandedDetailItemKeys.value);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    expandedDetailItemKeys.value = next;
   }
 }
 

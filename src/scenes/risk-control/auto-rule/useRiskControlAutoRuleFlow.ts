@@ -23,6 +23,9 @@ import {
   INFLOW_TRIGGER_TYPE_OPTIONS,
   isInflowTriggerTypeKey,
 } from './riskControlAutoRuleInflowTriggerOptions';
+import { INFLOW_ADDRESS_TYPE_OPTIONS } from './riskControlAutoRuleInflowAddressTypeOptions';
+
+const RISK_ALERT_IN_APP = 'In-app notification';
 import {
   joinManualOutflowWalletLabels,
   outflowWalletIdsFromScopeText,
@@ -89,6 +92,7 @@ function resolveStatusToggleConfirmMessage(
 }
 
 function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormDraft {
+  const allInflowAddressTypeIds = INFLOW_ADDRESS_TYPE_OPTIONS.map((option) => option.id);
   return {
     direction,
     ruleName: '',
@@ -96,7 +100,7 @@ function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormD
     scopeTarget: '',
     scopeWalletIds: [],
     currencyEntries: [],
-    inflowAddressTypeIds: [],
+    inflowAddressTypeIds: direction === 'inflow' ? [...allInflowAddressTypeIds] : [],
     inflowDisableAddressOnRisk: false,
     skipWhitelist: true,
     skipInternal: true,
@@ -105,7 +109,7 @@ function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormD
     riskControlActionKey: 'Alarm the reviewer(s)/signer(s)',
     exceptionHandlingKey: 'Skip the query',
     exceptionHandlerMemberIds: [],
-    riskAlertRecipientKeys: [],
+    riskAlertRecipientKeys: direction === 'inflow' ? [RISK_ALERT_IN_APP] : [],
     riskAlertInAppRecipientIds: [],
     riskAlertEmailTeamMemberIds: [],
     riskAlertOtherEmails: [],
@@ -153,7 +157,10 @@ function draftFromRow(row: PaymentEngineRecordRow): RiskControlAutoRuleFormDraft
     riskControlActionKey: snapshot.riskControlActionKey ?? base.riskControlActionKey,
     exceptionHandlingKey: snapshot.exceptionHandlingKey ?? base.exceptionHandlingKey,
     exceptionHandlerMemberIds: [...(snapshot.exceptionHandlerMemberIds ?? [])],
-    riskAlertRecipientKeys: [...(snapshot.riskAlertRecipientKeys ?? [])],
+    riskAlertRecipientKeys:
+      direction === 'inflow' && !(snapshot.riskAlertRecipientKeys ?? []).length
+        ? [RISK_ALERT_IN_APP]
+        : [...(snapshot.riskAlertRecipientKeys ?? [])],
     riskAlertInAppRecipientIds: [...(snapshot.riskAlertInAppRecipientIds ?? [])],
     riskAlertEmailTeamMemberIds: [...(snapshot.riskAlertEmailTeamMemberIds ?? [])],
     riskAlertOtherEmails: [...(snapshot.riskAlertOtherEmails ?? [])],
