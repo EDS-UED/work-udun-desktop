@@ -990,7 +990,7 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'deleted Webhook': '删除了 Webhook',
   'Address/Transaction Hash': '地址/交易哈希',
   Requester: '查询人',
-  'Service Provider': '服务供应商',
+  'Service Provider': '服务商',
   'Data Provider': '服务供应商',
   'Auto rule service provider per query sep': ' / ',
   'Auto rule service provider per query unit': '查询',
