@@ -82,6 +82,14 @@
   color: var(--text-base-secondary);
 }
 
+.queryResultDisclaimer {
+  margin: 0;
+  padding-inline: var(--spacing-3);
+  color: var(--text-base-tertiary);
+  font-style: italic;
+  box-sizing: border-box;
+}
+
 .subsectionTitle {
   composes: typography-body-small-strong from global;
   color: var(--text-base-secondary);

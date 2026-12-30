@@ -719,7 +719,7 @@ defineExpose({
           </section>
 
           <section :class="styles.fieldBlock">
-            <span :class="styles.fieldLabel">{{ ui('Service Provider') }}</span>
+            <span :class="styles.fieldLabel">{{ ui('Auto rule detail service provider') }}</span>
             <div
               :class="[styles.fieldBlockContent, styles.fieldBlockContentOptionCards]"
             >
